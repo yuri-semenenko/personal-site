@@ -3,18 +3,19 @@ import type { ExperienceItemModel } from "../types";
 export const experience: ExperienceItemModel[] = [
   {
     company: "StoneX Group Inc.",
-    role: "Front-end Engineer",
+    role: "Lead Developer",
     period: { start: "2024-11", label: "Nov 2024 — Present" },
     summary:
-      "Business-critical FinTech platform at a NYSE-listed institutional brokerage serving multi-asset traders. Built on legacy Sitecore CMS, .NET, native JavaScript and Preact, mid-migration to a modern React / Next.js / Tailwind stack across three frontend squads. Joined mid-stage — platform architecture was already set; my focus is landing component-level migration and reliability of the new stack.",
+      "Lead Developer on a business-critical FinTech platform at a NYSE-listed institutional brokerage. I help migrate the Sitecore, .NET, JavaScript and Preact frontend to React, Next.js and TypeScript across a distributed team.",
     responsibilities: [
-      "Frontend engineer in a 4-developer + 2-QA squad.",
+      "Evaluate architecture options through POCs and review implementations across the frontend teams.",
       "Own migration of major UI components from the legacy stack to React / Storybook / Tailwind.",
       "Built and maintain an internal client wrapping the Lightstreamer SDK for real-time data, used across multiple components.",
-      "Act as one of the core required reviewers — without my +1, code does not merge.",
+      "Support engineering quality through code review, technical discussions, and coordination with backend and QA.",
       "Mentor 1-2 juniors and currently organising a company-wide frontend community spanning 4+ technical teams across multiple offices and countries.",
     ],
     achievements: [
+      "Promoted from Senior Frontend Engineer to Staff Engineer III after the first year, then to Lead Developer in December 2026.",
       "Migrated 10-15 major components (skeletons, tables, composite molecules) to the new stack — base atoms not included.",
       "Shipped internal Lightstreamer SDK client adopted by multiple components for real-time data flow.",
       "Defended and shipped ~5 of ~8 POCs in six months (~60% adoption rate).",
@@ -115,7 +116,7 @@ export const experience: ExperienceItemModel[] = [
     role: "Earlier Career",
     period: { start: "2011-07", label: "2011 — 2014" },
     summary:
-      "Three years of foundational frontend work across three studios. Built cross-browser web applications and reusable component libraries (Belitsoft 2011-2013, with the Fishpond.com.au Australian online store client engagement). Supported and enhanced commercial e-commerce frontends (Startup Labs 2012-2013), and shipped corporate sites, advertising microsites and email templates (EPAM Systems 2013-2014). This is the foundation the senior career since 2014 was built on.",
+      "Built web applications and reusable components at Belitsoft (2011–2013), maintained e-commerce and marketing sites at Startup Labs (2012–2013), and built Drupal CMS features and helped coordinate delivery at EPAM Systems (2013–2014).",
     responsibilities: [],
     achievements: [
       "Shipped reusable component sets that accelerated delivery across multiple client projects.",
