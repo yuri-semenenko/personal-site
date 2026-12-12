@@ -4,7 +4,7 @@ Project-level guidance for Claude Code working in this repository. Global user p
 
 ## What this is
 
-Personal CV / portfolio website for **Yuri Semenenko** (Senior Frontend Engineer & Mentor, based in Krakow). Single-page landing with anchored sections, dark-first design, multi-locale ready. Current architecture, theming, typography, and conventions live in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — keep it in sync when structure changes.
+Personal CV / portfolio website for **Yuri Semenenko** (Lead Frontend Engineer & Mentor, based in Kraków). Single-page landing with anchored sections, dark-first design, multi-locale ready. Current architecture, theming, typography, and conventions live in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — keep it in sync when structure changes.
 
 ## Stack
 

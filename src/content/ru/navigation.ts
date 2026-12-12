@@ -1,4 +1,5 @@
 import type { NavigationModel } from "../types";
+import { profile } from "./profile";
 
 export const navigation: NavigationModel = {
   logo: "<YURI SEMENENKO />",
@@ -6,6 +7,7 @@ export const navigation: NavigationModel = {
     { label: "Обо мне", href: "#about", sectionId: "about" },
     { label: "Опыт", href: "#experience", sectionId: "experience" },
     { label: "Лидерство", href: "#leadership", sectionId: "leadership" },
+    { label: "Проекты", href: "#projects", sectionId: "projects" },
     { label: "Преподавание", href: "#teaching", sectionId: "teaching" },
     { label: "Отзывы", href: "#testimonials", sectionId: "testimonials" },
     { label: "Навыки", href: "#skills", sectionId: "skills" },
@@ -17,10 +19,11 @@ export const navigation: NavigationModel = {
   ],
   actions: [
     {
-      label: "Скачать CV",
-      href: "/files/yuri-semenenko-senior-frontend-engineer-cv.pdf",
+      label: profile.cv.label,
+      href: profile.cv.fileUrl,
+      fileName: profile.cv.fileName,
       external: false,
-      ariaLabel: "Скачать CV",
+      ariaLabel: profile.cv.ariaLabel,
     },
   ],
 };

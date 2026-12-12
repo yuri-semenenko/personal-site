@@ -8,8 +8,7 @@ import { Hero } from "@/components/hero";
 import { AboutSection } from "@/components/sections/about";
 import { ExperienceSection } from "@/components/sections/experience";
 import { LeadershipSection } from "@/components/sections/leadership";
-// Projects section temporarily hidden — see comment near the JSX usage below.
-// import { ProjectsSection } from "@/components/sections/projects";
+import { ProjectsSection } from "@/components/sections/projects";
 import { PrinciplesSection } from "@/components/sections/principles";
 import { TeachingSection } from "@/components/sections/teaching";
 import { TestimonialsSection } from "@/components/sections/testimonials";
@@ -33,9 +32,7 @@ export default async function Home({ params }: Props) {
     contacts,
     experience,
     leadership,
-    // Projects content kept in src/content/en/projects.ts but not rendered;
-    // see the commented <ProjectsSection /> below for the reason.
-    // projects,
+    projects,
     principles,
     teaching,
     mentoring,
@@ -66,16 +63,7 @@ export default async function Home({ params }: Props) {
           <AboutSection profile={profile} ui={ui} />
           <ExperienceSection items={experience} ui={ui} />
           <LeadershipSection items={leadership} ui={ui} />
-          {/*
-          Projects section hidden (2026-05-31).
-          After C/R/O rewrite of Experience, the Projects cards largely
-          duplicated the same companies, outcomes and tech. Will re-enable
-          when there is non-overlapping content to show — OSS, side
-          projects, talks, or named platforms outside the employment
-          history. Data lives in src/content/en/projects.ts and is still
-          exported from the locale aggregator so re-enabling is one line.
-        */}
-          {/* <ProjectsSection items={projects} ui={ui} /> */}
+          <ProjectsSection items={projects} ui={ui} />
           <PrinciplesSection items={principles} ui={ui} />
           <TeachingSection items={teaching} mentoring={mentoring} ui={ui} />
           <TestimonialsSection items={testimonials} ui={ui} moreHref={linkedinContact?.href} />

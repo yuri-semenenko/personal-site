@@ -68,7 +68,24 @@ const nextConfig: NextConfig = {
   // canonical URL stays unique. Translated locales (/ru, ...) serve at
   // their prefix directly. No middleware, no locale detection — static SSG.
   async redirects() {
-    return [{ source: "/en", destination: "/", permanent: true }];
+    return [
+      { source: "/en", destination: "/", permanent: true },
+      {
+        source: "/files/yuri-semenenko-senior-frontend-engineer-cv.pdf",
+        destination: "/files/yuri-semenenko-cv.pdf",
+        permanent: true,
+      },
+      {
+        source: "/files/yuri-semenenko-lead-frontend-engineer-cv.pdf",
+        destination: "/files/yuri-semenenko-cv.pdf",
+        permanent: true,
+      },
+      {
+        source: "/files/yuri-semenenko-lead-frontend-engineer-cv-ru.pdf",
+        destination: "/files/yuri-semenenko-cv-ru.pdf",
+        permanent: true,
+      },
+    ];
   },
   async rewrites() {
     return {

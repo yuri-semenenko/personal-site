@@ -2,11 +2,11 @@ import type { ProfileModel } from "../types";
 
 export const profile: ProfileModel = {
   name: "Yuri Semenenko",
-  headline: "Senior Frontend Engineer, Mentor & Trainer — Tech Lead Scope",
-  jobTitle: "Senior Frontend Engineer",
-  location: "Based in Krakow, Poland",
+  headline: "Lead Frontend Engineer",
+  jobTitle: "Lead Frontend Engineer",
+  location: "Based in Kraków, Poland",
   summary:
-    "I help teams modernise frontend platforms, raise engineering quality, and ship scalable React applications. Fourteen years across FinTech, SaaS, CMS, and enterprise products — combining hands-on engineering with technical leadership, mentoring, and frontend education.",
+    "I have 15+ years of experience building and modernising production web applications. I work with React and TypeScript on incremental enterprise migrations, reusable UI architecture, and engineering quality. I mentor developers, review code across teams, and build AI-assisted development workflows with checks built into the repository.",
   statuses: [
     { key: "open-to-work", enabled: false },
     { key: "available-remote", enabled: true },
@@ -21,35 +21,35 @@ export const profile: ProfileModel = {
     { key: "relocatable", enabled: false },
   ],
   highlights: [
-    "14+ years building production React platforms",
-    "20% perf gain refactoring legacy Ember.js at Monterosa",
+    "15+ years building production web applications",
+    "20% performance gain refactoring legacy Ember.js at Monterosa",
     "500+ students trained over 8 years at IT Academy",
-    "Manager-vouched by CTOs and Engineering Leads",
+    "Built the open-source AI Engineering Workspace",
   ],
   codeCard: {
     fileName: "profile.ts",
-    role: "Senior Frontend Engineer",
+    role: "Lead Frontend Engineer",
     also: "Mentor & Trainer",
-    location: "Krakow, Poland",
-    focus: ["React", "Next.js", "TypeScript", "Performance"],
+    location: "Kraków, Poland",
+    focus: ["React", "Next.js", "TypeScript", "Architecture"],
   },
   cv: {
     label: "Download CV",
     ariaLabel: "Download Yuri Semenenko's CV",
-    fileUrl: "/files/yuri-semenenko-senior-frontend-engineer-cv.pdf",
-    fileName: "yuri-semenenko-senior-frontend-engineer-cv.pdf",
+    fileUrl: "/files/yuri-semenenko-cv.pdf",
+    fileName: "yuri-semenenko-lead-frontend-engineer-cv.pdf",
   },
   cta: {
     contact: "Contact me",
     experience: "View experience",
   },
   seo: {
-    title: "Yuri Semenenko — Senior Frontend Engineer & Tech Lead",
+    title: "Yuri Semenenko — Lead Frontend Engineer",
     description:
-      "Senior Frontend Engineer with Tech Lead scope, based in Krakow. Building scalable React and Next.js platforms, improving engineering quality, and mentoring 500+ developers since 2017.",
+      "Lead Frontend Engineer in Kraków with 15+ years of experience in React, TypeScript, enterprise frontend modernisation, and technical leadership.",
     keywords: [
       "Yuri Semenenko",
-      "Senior Frontend Engineer",
+      "Lead Frontend Engineer",
       "Tech Lead",
       "Frontend Architect",
       "React Engineer",

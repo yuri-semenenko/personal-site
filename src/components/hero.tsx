@@ -148,6 +148,7 @@ export function Hero({ profile, statuses, emailContact }: Props) {
             <div className="no-print mt-10 flex flex-wrap items-center gap-3">
               <a
                 href={profile.cv.fileUrl}
+                download={profile.cv.fileName}
                 aria-label={profile.cv.ariaLabel}
                 className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 font-mono text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
