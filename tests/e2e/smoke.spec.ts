@@ -49,16 +49,22 @@ for (const locale of ACTIVE_LOCALES) {
       await expect.poll(async () => html.evaluate((el) => el.classList.contains("dark"))).toBe(!initialIsDark);
     });
 
-    test("CV download link points to a reachable PDF", async ({ page }) => {
+    test("header and hero offer the locale's CV download", async ({ page }) => {
       await page.goto(path);
 
-      const cvLink = page.getByRole("link", { name: profile.cv.ariaLabel }).first();
-      const href = await cvLink.getAttribute("href");
-      expect(href).toBe(profile.cv.fileUrl);
+      const cvLink = page.getByRole("main").getByRole("link", { name: profile.cv.ariaLabel });
+      const headerLink = page.getByRole("banner").getByRole("link", { name: profile.cv.ariaLabel });
+      await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
+      await expect(headerLink).toHaveAttribute("href", profile.cv.fileUrl);
+      await expect(headerLink).toHaveAttribute("download", "");
 
-      const response = await page.request.get(href!);
+      const response = await page.request.get(profile.cv.fileUrl);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain("pdf");
+
+      const download = page.waitForEvent("download");
+      await cvLink.click();
+      expect((await download).suggestedFilename()).toBe(profile.cv.fileName);
     });
 
     test("mobile menu opens and reveals navigation on small viewport", async ({ browser }) => {
@@ -74,6 +80,9 @@ for (const locale of ACTIVE_LOCALES) {
         await expect(dialog).toBeVisible();
         await expect(dialog.getByRole("link", { name: firstNavItem.label })).toBeVisible();
         await expect(dialog.getByRole("link", { name: lastNavItem.label })).toBeVisible();
+        const cvLink = dialog.getByRole("link", { name: profile.cv.ariaLabel });
+        await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
+        await expect(cvLink).toHaveAttribute("download", "");
       } finally {
         await context.close();
       }
@@ -101,6 +110,14 @@ for (const locale of ACTIVE_LOCALES) {
 }
 
 test.describe("Locale routing", () => {
+  test("the previous CV URL redirects to the current English PDF", async ({ page }) => {
+    const response = await page.request.get("/files/yuri-semenenko-senior-frontend-engineer-cv.pdf", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(308);
+    expect(response.headers()["location"]).toBe(getContent(DEFAULT_LOCALE).profile.cv.fileUrl);
+  });
+
   test(`/${DEFAULT_LOCALE} permanently redirects to the unprefixed root`, async ({ page }) => {
     const response = await page.request.get(`/${DEFAULT_LOCALE}`, { maxRedirects: 0 });
     expect(response.status()).toBe(308);

@@ -75,6 +75,7 @@ export function MobileMenu({ navigation, a11y, className }: Props) {
               render={
                 <a
                   href={downloadAction.href}
+                  download
                   aria-label={downloadAction.ariaLabel}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 font-mono text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                 >

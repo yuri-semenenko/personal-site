@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/yuri-semenenko/personal-site/actions/workflows/ci.yml/badge.svg)](https://github.com/yuri-semenenko/personal-site/actions/workflows/ci.yml)
 
-Personal CV / portfolio website. Senior Frontend Engineer & Mentor, based in Krakow, Poland.
+Personal CV / portfolio website. Lead Frontend Engineer & Mentor, based in Kraków, Poland.
 
 **Live:** https://yuri-semenenko.dev
 
@@ -46,7 +46,7 @@ docs/
 
 - **Phase 1 — shipped.** EN single-page landing with all sections, dark/light theme (system default, no flash), Motion One animations, deployed to Vercel.
 - **Phase 2 — mostly shipped; PL/BE translations remaining.** Native `[locale]` routing with EN canonical at the unprefixed root (EN and RU live; PL and BE — BCP-47 `be`, not `by` — pending translations), custom domain `yuri-semenenko.dev`, SEO (sitemap, robots, canonical + hreflang, JSON-LD structured data), analytics (Vercel Analytics + Speed Insights), and a desktop horizontal view mode.
-- **Later.** Re-enable or extend the Projects section (parked) and a possible writing/blog area.
+- **Later.** Extend the Projects section and consider a writing area.
 
 Architecture and conventions: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
