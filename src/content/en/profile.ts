@@ -36,7 +36,7 @@ export const profile: ProfileModel = {
   cv: {
     label: "Download CV",
     ariaLabel: "Download Yuri Semenenko's CV",
-    fileUrl: "/files/yuri-semenenko-lead-frontend-engineer-cv.pdf",
+    fileUrl: "/files/yuri-semenenko-cv.pdf",
     fileName: "yuri-semenenko-lead-frontend-engineer-cv.pdf",
   },
   cta: {

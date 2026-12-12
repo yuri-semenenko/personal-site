@@ -93,7 +93,7 @@ lighthouserc.json          # @lhci/cli config — assertions + collect settings
 - Locale codes are BCP-47 (`en | ru | pl | be` — `be`, not the country code `by`).
 - Fully static. `getContent(locale)` runs at build time inside RSCs — page renders to HTML at build, hydrates only for client islands (header, reveal, theme toggle, print handler).
 - No route handlers, no Server Actions.
-- No `images` config — content is text-first; CV PDF served as a static asset.
+- No `images` config. The English CV is served at `/files/yuri-semenenko-cv.pdf` and the Russian CV is served at `/files/yuri-semenenko-cv-ru.pdf`. The previous CV URLs return a permanent redirect to the corresponding locale's file. The `download` attribute supplies the filename used when saving from the site.
 
 ## Content model
 
@@ -249,7 +249,7 @@ Pragmatic, narrow surface. Tests target real risk areas, not coverage %.
   - `content.test.ts` — invariants on typed content: nav `href` ↔ `sectionId` consistency, contact URL schemes, status keys have labels (`ui.statusLabels`) and variants (`STATUS_VARIANTS`), ui strings are non-empty, profile CV file exists on disk, testimonials use HTTPS. Catches molecular bugs that strict TS can't (e.g. valid-but-wrong values).
   - `use-active-section.test.tsx` — covers the `IntersectionObserver` hook with a fake observer: initial state, multi-entry resolution (highest ratio wins), missing DOM nodes, cleanup on unmount, observer init params (rootMargin / threshold).
   - `print-handler.test.tsx` — covers the beforeprint/afterprint state machine: `data-printing` toggling, `<details>` open/restore, atomic break wrap and unwrap, WAAPI `finish()` invocation, listener cleanup. `document.getAnimations` stubbed since happy-dom doesn't ship it.
-- **Playwright smoke (`tests/e2e/smoke.spec.ts`)** — Chromium-only, headless. Covers: page loads with key landmarks, primary nav anchors scroll to sections, theme toggle flips `html.dark`, CV PDF responds 200, mobile menu opens on small viewport.
+- **Playwright smoke (`tests/e2e/smoke.spec.ts`)** — Chromium-only, headless. Covers page landmarks, anchor destinations, navigation at the desktop breakpoint in both modes, theme switching, locale-specific CV downloads from the header, hero, and mobile menu, and permanent redirects for previous CV URLs.
 - **Playwright A11y (`tests/e2e/a11y.spec.ts`)** — `@axe-core/playwright` scans against WCAG 2.0/2.1 A & AA tags on the main page in both themes plus the mobile menu open state. Theme is forced via `localStorage` `addInitScript` before navigation; the mobile-menu test waits for the Sheet's opacity transition to settle (Base UI animates `opacity 0→1`, scanning mid-transition reads partially-transparent pixels and trips contrast).
 - **CI** — separate jobs: `unit` (Vitest, ~30s), `e2e` (Playwright + browser caching, ~1min), `lighthouse` (post-merge only). Reports archived as GitHub artifacts.
 - **Not tested** — pure presentation components (display from typed props), Tailwind classes, snapshot of RSC output. RTL tests for `(props) => <jsx>` would be noise, not signal.

@@ -21,6 +21,7 @@ export const navigation: NavigationModel = {
     {
       label: profile.cv.label,
       href: profile.cv.fileUrl,
+      fileName: profile.cv.fileName,
       external: false,
       ariaLabel: profile.cv.ariaLabel,
     },

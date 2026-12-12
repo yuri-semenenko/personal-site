@@ -43,7 +43,6 @@ export default async function Home({ params }: Props) {
   } = getContent(locale);
   const emailContact = contacts.items.find((item) => item.type === "email");
   const linkedinContact = contacts.items.find((item) => item.type === "linkedin");
-  const publicProjects = projects.filter((project) => project.links?.length);
   const activeStatuses = profile.statuses
     .filter((s) => s.enabled)
     .map((s) => ({ key: s.key, label: ui.statusLabels[s.key], variant: STATUS_VARIANTS[s.key] }));
@@ -64,7 +63,7 @@ export default async function Home({ params }: Props) {
           <AboutSection profile={profile} ui={ui} />
           <ExperienceSection items={experience} ui={ui} />
           <LeadershipSection items={leadership} ui={ui} />
-          <ProjectsSection items={publicProjects} ui={ui} />
+          <ProjectsSection items={projects} ui={ui} />
           <PrinciplesSection items={principles} ui={ui} />
           <TeachingSection items={teaching} mentoring={mentoring} ui={ui} />
           <TestimonialsSection items={testimonials} ui={ui} moreHref={linkedinContact?.href} />
