@@ -53,7 +53,7 @@ export const contacts: ContactsModel = {
     {
       type: "location",
       label: "Location",
-      value: "Krakow, Poland",
+      value: "Kraków, Poland",
       visible: true,
       external: false,
       ariaLabel: "Yuri Semenenko location",

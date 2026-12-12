@@ -35,6 +35,31 @@ for (const locale of ACTIVE_LOCALES) {
       await expect(page.locator("#experience-heading")).toBeInViewport();
     });
 
+    test("desktop navigation fits and links to rendered sections in both modes", async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await page.goto(path);
+
+      const links = page.getByRole("navigation", { name: ui.a11y.primaryNav }).getByRole("link");
+      const checkLinks = async (count: number) => {
+        await expect(links).toHaveCount(count);
+        const invalidLinks = await links.evaluateAll((elements) =>
+          elements.flatMap((link) => {
+            const href = link.getAttribute("href") ?? "";
+            const { left, right } = link.getBoundingClientRect();
+            const hasSection = href.startsWith("#") && Boolean(document.getElementById(href.slice(1)));
+            return hasSection && left >= 0 && right <= window.innerWidth ? [] : [href];
+          }),
+        );
+        expect(invalidLinks, "anchors without a section or extending past the viewport").toEqual([]);
+      };
+
+      await checkLinks(navigation.items.length);
+
+      await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+      await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+      await checkLinks(navigation.items.length + (navigation.horizontalItems?.length ?? 0));
+    });
+
     test("theme toggle switches between light and dark", async ({ page }) => {
       await page.goto(path);
 
@@ -56,7 +81,7 @@ for (const locale of ACTIVE_LOCALES) {
       const headerLink = page.getByRole("banner").getByRole("link", { name: profile.cv.ariaLabel });
       await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
       await expect(headerLink).toHaveAttribute("href", profile.cv.fileUrl);
-      await expect(headerLink).toHaveAttribute("download", "");
+      await expect(headerLink).toHaveAttribute("download", profile.cv.fileName);
 
       const response = await page.request.get(profile.cv.fileUrl);
       expect(response.status()).toBe(200);
@@ -82,7 +107,7 @@ for (const locale of ACTIVE_LOCALES) {
         await expect(dialog.getByRole("link", { name: lastNavItem.label })).toBeVisible();
         const cvLink = dialog.getByRole("link", { name: profile.cv.ariaLabel });
         await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
-        await expect(cvLink).toHaveAttribute("download", "");
+        await expect(cvLink).toHaveAttribute("download", profile.cv.fileName);
       } finally {
         await context.close();
       }
@@ -110,13 +135,19 @@ for (const locale of ACTIVE_LOCALES) {
 }
 
 test.describe("Locale routing", () => {
-  test("the previous CV URL redirects to the current English PDF", async ({ page }) => {
-    const response = await page.request.get("/files/yuri-semenenko-senior-frontend-engineer-cv.pdf", {
-      maxRedirects: 0,
+  const previousCvUrls = [
+    ["/files/yuri-semenenko-senior-frontend-engineer-cv.pdf", "en"],
+    ["/files/yuri-semenenko-lead-frontend-engineer-cv.pdf", "en"],
+    ["/files/yuri-semenenko-lead-frontend-engineer-cv-ru.pdf", "ru"],
+  ] as const;
+
+  for (const [source, locale] of previousCvUrls) {
+    test(`${source} redirects directly to the current ${locale} CV`, async ({ page }) => {
+      const response = await page.request.get(source, { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(response.headers()["location"]).toBe(getContent(locale).profile.cv.fileUrl);
     });
-    expect(response.status()).toBe(308);
-    expect(response.headers()["location"]).toBe(getContent(DEFAULT_LOCALE).profile.cv.fileUrl);
-  });
+  }
 
   test(`/${DEFAULT_LOCALE} permanently redirects to the unprefixed root`, async ({ page }) => {
     const response = await page.request.get(`/${DEFAULT_LOCALE}`, { maxRedirects: 0 });

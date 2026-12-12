@@ -100,7 +100,7 @@ export interface NavigationModel {
   logo: string;
   items: NavigationItemModel[];
   horizontalItems?: NavigationItemModel[];
-  actions: LinkModel[];
+  actions: Array<LinkModel & { fileName: string }>;
 }
 
 export interface PeriodModel {

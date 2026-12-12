@@ -35,10 +35,11 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       expect(content.navigation.logo.trim()).not.toBe("");
     });
 
-    it("primary action has a valid relative href and ariaLabel", () => {
+    it("primary action downloads the locale's CV with the same filename as the hero", () => {
       const action = content.navigation.actions[0];
-      expect(action.href.startsWith("/")).toBe(true);
-      expect(action.ariaLabel?.trim() ?? "").not.toBe("");
+      expect(action.href).toBe(content.profile.cv.fileUrl);
+      expect(action.fileName).toBe(content.profile.cv.fileName);
+      expect(action.ariaLabel).toBe(content.profile.cv.ariaLabel);
     });
   });
 
@@ -176,6 +177,17 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       content.experience.forEach((e, i) => checkLinks(e.links, `experience[${i}] ${e.company}`));
       content.teaching.forEach((t, i) => checkLinks(t.links, `teaching[${i}] ${t.organization}`));
       content.projects.forEach((p, i) => checkLinks(p.links, `projects[${i}] ${p.title}`));
+    });
+
+    it("the Projects navigation entry has content with accessible link labels", () => {
+      expect(content.navigation.items.some((item) => item.sectionId === "projects")).toBe(true);
+      expect(content.projects.length).toBeGreaterThan(0);
+
+      for (const project of content.projects) {
+        for (const link of project.links ?? []) {
+          expect((link.ariaLabel ?? link.label).startsWith(link.label), link.href).toBe(true);
+        }
+      }
     });
 
     it("certification credentialUrl (when present) is https", () => {
