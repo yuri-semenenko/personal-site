@@ -15,4 +15,4 @@ export const SITE_HOST = new URL(SITE_URL).host;
  * deploy — that churns `lastModified` and dilutes the signal to crawlers. Bump
  * this (YYYY-MM-DD) when content changes in a way worth re-crawling.
  */
-export const SITE_LAST_MODIFIED = "2026-06-14";
+export const SITE_LAST_MODIFIED = "2026-12-12";

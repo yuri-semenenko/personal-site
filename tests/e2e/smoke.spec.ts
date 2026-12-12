@@ -35,6 +35,31 @@ for (const locale of ACTIVE_LOCALES) {
       await expect(page.locator("#experience-heading")).toBeInViewport();
     });
 
+    test("desktop navigation fits and links to rendered sections in both modes", async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await page.goto(path);
+
+      const links = page.getByRole("navigation", { name: ui.a11y.primaryNav }).getByRole("link");
+      const checkLinks = async (count: number) => {
+        await expect(links).toHaveCount(count);
+        const invalidLinks = await links.evaluateAll((elements) =>
+          elements.flatMap((link) => {
+            const href = link.getAttribute("href") ?? "";
+            const { left, right } = link.getBoundingClientRect();
+            const hasSection = href.startsWith("#") && Boolean(document.getElementById(href.slice(1)));
+            return hasSection && left >= 0 && right <= window.innerWidth ? [] : [href];
+          }),
+        );
+        expect(invalidLinks, "anchors without a section or extending past the viewport").toEqual([]);
+      };
+
+      await checkLinks(navigation.items.length);
+
+      await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+      await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+      await checkLinks(navigation.items.length + (navigation.horizontalItems?.length ?? 0));
+    });
+
     test("theme toggle switches between light and dark", async ({ page }) => {
       await page.goto(path);
 
