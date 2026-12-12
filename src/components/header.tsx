@@ -69,6 +69,7 @@ export function Header({ navigation, a11y, locale, localeSwitcher, viewMode }: P
           {downloadAction && (
             <a
               href={downloadAction.href}
+              download
               aria-label={downloadAction.ariaLabel}
               className="hidden items-center gap-2 rounded-md bg-primary px-3 py-2 font-mono text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:inline-flex"
             >

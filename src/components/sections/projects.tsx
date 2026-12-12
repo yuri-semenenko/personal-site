@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StaggeredItem, StaggeredList } from "@/components/reveal";
 import { Section } from "@/components/section";
@@ -11,7 +12,7 @@ type Props = {
 export function ProjectsSection({ items, ui }: Props) {
   return (
     <Section id="projects" eyebrow={ui.sections.projects.eyebrow} title={ui.sections.projects.title}>
-      <StaggeredList as="ul" className="grid gap-4 md:grid-cols-2">
+      <StaggeredList as="ul" className="grid gap-4">
         {items.map((item) => (
           <StaggeredItem
             as="li"
@@ -56,6 +57,24 @@ export function ProjectsSection({ items, ui }: Props) {
                   </li>
                 ))}
               </ul>
+            )}
+
+            {item.links && item.links.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {item.links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-label={link.ariaLabel}
+                    target={link.external ? "_blank" : undefined}
+                    rel={link.external ? "noopener noreferrer" : undefined}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {link.label}
+                    <ArrowUpRight aria-hidden="true" className="h-3 w-3" />
+                  </a>
+                ))}
+              </div>
             )}
 
             {item.badges && item.badges.length > 0 && (
