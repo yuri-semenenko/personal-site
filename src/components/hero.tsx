@@ -158,7 +158,6 @@ export function Hero({ profile, statuses, emailContact }: Props) {
               {emailContact && (
                 <a
                   href={emailContact.href}
-                  aria-label={emailContact.ariaLabel}
                   className="inline-flex items-center gap-2 rounded-md border border-border bg-card/80 px-4 py-2.5 font-mono text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <Mail className="h-4 w-4" />

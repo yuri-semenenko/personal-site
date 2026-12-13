@@ -77,8 +77,8 @@ for (const locale of ACTIVE_LOCALES) {
     test("header and hero offer the locale's CV download", async ({ page }) => {
       await page.goto(path);
 
-      const cvLink = page.getByRole("main").getByRole("link", { name: profile.cv.ariaLabel });
-      const headerLink = page.getByRole("banner").getByRole("link", { name: profile.cv.ariaLabel });
+      const cvLink = page.getByRole("main").getByRole("link", { name: profile.cv.label });
+      const headerLink = page.getByRole("banner").getByRole("link", { name: profile.cv.label });
       await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
       await expect(headerLink).toHaveAttribute("href", profile.cv.fileUrl);
       await expect(headerLink).toHaveAttribute("download", profile.cv.fileName);
@@ -105,7 +105,7 @@ for (const locale of ACTIVE_LOCALES) {
         await expect(dialog).toBeVisible();
         await expect(dialog.getByRole("link", { name: firstNavItem.label })).toBeVisible();
         await expect(dialog.getByRole("link", { name: lastNavItem.label })).toBeVisible();
-        const cvLink = dialog.getByRole("link", { name: profile.cv.ariaLabel });
+        const cvLink = dialog.getByRole("link", { name: profile.cv.label });
         await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
         await expect(cvLink).toHaveAttribute("download", profile.cv.fileName);
       } finally {
