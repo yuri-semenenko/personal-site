@@ -118,6 +118,8 @@ export interface ExperienceItemModel {
   technologies: string[];
   links?: LinkModel[];
   featured?: boolean;
+  /** Id of the engineering case that details this role (`EngineeringCaseModel.id`). */
+  caseId?: string;
 }
 
 export interface TeachingItemModel {
@@ -172,6 +174,42 @@ export interface ProjectItemModel {
   links?: LinkModel[];
   badges?: BadgeModel[];
   featured?: boolean;
+}
+
+/** "Before -> after" architecture sketch. Rendered as an HTML figure (text boxes) with a decorative inline SVG arrow. */
+export interface CaseDiagramModel {
+  /** Accessible one-sentence summary, rendered as <figcaption>. */
+  caption: string;
+  before: string[];
+  after: string[];
+}
+
+export interface CaseEvidenceModel {
+  label: string;
+  href?: string;
+  external?: boolean;
+  ariaLabel?: string;
+}
+
+export interface EngineeringCaseModel {
+  /** Stable anchor id, `case-<slug>`. Part of the URL contract. */
+  id: string;
+  title: string;
+  organization: string;
+  periodLabel: string;
+  /** One-sentence thesis of the case. */
+  summary: string;
+  /** Context and constraints. */
+  context: string[];
+  /** Options considered. */
+  options: string[];
+  /** Decision and trade-offs. */
+  decision: string[];
+  /** What changed. */
+  outcome: string[];
+  /** Artifacts and evidence. */
+  evidence: CaseEvidenceModel[];
+  diagram?: CaseDiagramModel;
 }
 
 export interface CertificationModel {
