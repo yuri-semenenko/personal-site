@@ -35,7 +35,7 @@ export const profile: ProfileModel = {
   seo: {
     title: "Yuri Semenenko — Lead Frontend Engineer",
     description:
-      "Lead Frontend Engineer in Kraków with 15+ years of experience in React, TypeScript, enterprise frontend modernisation, and technical leadership.",
+      "Lead Frontend Engineer in Kraków, remote. Incremental enterprise migrations, UI architecture, design systems, engineering quality. React, TypeScript, Next.js.",
     keywords: [
       "Yuri Semenenko",
       "Lead Frontend Engineer",
@@ -47,6 +47,16 @@ export const profile: ProfileModel = {
       "Frontend Mentor",
       "Frontend Consultant",
       "Krakow",
+    ],
+    knowsAbout: [
+      "React",
+      "TypeScript",
+      "Next.js",
+      "Frontend architecture",
+      "Design systems",
+      "Enterprise frontend migrations",
+      "Legacy modernization",
+      "Developer experience",
     ],
   },
 };

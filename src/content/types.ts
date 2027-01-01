@@ -8,6 +8,8 @@ export interface SeoModel {
   title: string;
   description: string;
   keywords?: string[];
+  /** Topics for JSON-LD `knowsAbout`. Subjects only: no person name, no place. */
+  knowsAbout: string[];
   ogImage?: string;
 }
 

@@ -142,6 +142,26 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       expect(content.profile.seo.description.trim()).not.toBe("");
       expect((content.profile.seo.keywords ?? []).length).toBeGreaterThan(0);
     });
+
+    it("seo description is 140 to 160 characters, the range search engines show without cutting", () => {
+      const { length } = content.profile.seo.description;
+      expect(length, content.profile.seo.description).toBeGreaterThanOrEqual(140);
+      expect(length, content.profile.seo.description).toBeLessThanOrEqual(160);
+    });
+
+    it("knowsAbout lists topics, not the person's own name", () => {
+      const { knowsAbout } = content.profile.seo;
+      const names = [content.profile.name, getContent("en").profile.name].map((name) => name.toLowerCase());
+
+      expect(knowsAbout.length).toBeGreaterThan(0);
+      for (const topic of knowsAbout) {
+        expect(topic.trim(), "empty knowsAbout topic").not.toBe("");
+        expect(
+          names.some((name) => topic.toLowerCase().includes(name)),
+          `knowsAbout topic "${topic}"`,
+        ).toBe(false);
+      }
+    });
   });
 
   describe("ui", () => {
