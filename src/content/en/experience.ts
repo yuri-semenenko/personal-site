@@ -4,7 +4,7 @@ export const experience: ExperienceItemModel[] = [
   {
     company: "StoneX Group Inc.",
     role: "Lead Developer",
-    period: { start: "2024-11", label: "Nov 2024 — Present" },
+    period: { start: "2024-11", label: "Nov 2024 – Present" },
     summary:
       "Lead Developer on a business-critical FinTech platform at a NYSE-listed institutional brokerage. I help migrate the Sitecore, .NET, JavaScript and Preact frontend to React, Next.js and TypeScript across a distributed team.",
     responsibilities: [
@@ -12,14 +12,14 @@ export const experience: ExperienceItemModel[] = [
       "Own migration of major UI components from the legacy stack to React / Storybook / Tailwind.",
       "Built and maintain an internal client wrapping the Lightstreamer SDK for real-time data, used across multiple components.",
       "Support engineering quality through code review, technical discussions, and coordination with backend and QA.",
-      "Mentor 1-2 juniors and currently organising a company-wide frontend community spanning 4+ technical teams across multiple offices and countries.",
+      "Mentor 1–2 juniors and currently organising a company-wide frontend community spanning 4+ technical teams across multiple offices and countries.",
     ],
     achievements: [
       "Promoted from Senior Frontend Engineer to Staff Engineer III after the first year, then to Lead Developer in December 2026.",
-      "Migrated 10-15 major components (skeletons, tables, composite molecules) to the new stack — base atoms not included.",
+      "Migrated 10–15 major components (skeletons, tables, composite molecules) to the new stack — base atoms not included.",
       "Shipped internal Lightstreamer SDK client adopted by multiple components for real-time data flow.",
       "Defended and shipped ~5 of ~8 POCs in six months (~60% adoption rate).",
-      "Review 2-4 PRs per day as a required reviewer — gating quality at merge time.",
+      "Review 2–4 PRs per day as a required reviewer — gating quality at merge time.",
     ],
     technologies: [
       "React",
@@ -40,8 +40,8 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Synder",
-    role: "Senior Front-end Engineer",
-    period: { start: "2023-11", label: "Nov 2023 — Sep 2024" },
+    role: "Senior Frontend Engineer",
+    period: { start: "2023-11", label: "Nov 2023 – Sep 2024" },
     summary:
       "Synder is a Y-Combinator-backed FinTech B2B SaaS automating accounting workflows for QuickBooks, Xero and payment-platform integrations. Senior FE role across four microfrontend products built on different React versions, with inconsistent component states and varying levels of implementation. The product needed both day-to-day delivery and longer-term consolidation of frontend standards.",
     responsibilities: [
@@ -52,7 +52,7 @@ export const experience: ExperienceItemModel[] = [
       "Shipped new pages and frontend services to expand product functionality.",
     ],
     achievements: [
-      "ESLint overhaul (automated import sorting + stricter validation rules) cut PR review cycle by 30-40%.",
+      "ESLint overhaul (automated import sorting + stricter validation rules) cut PR review cycle by 30–40%.",
       "Component Library proposal accepted by leadership; established working channel with the design team and shipped first demo components.",
       "Worked across four products on different React versions without forcing premature consolidation — pragmatic over ideological.",
     ],
@@ -61,21 +61,21 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Monterosa",
-    role: "Front-end Engineer",
-    period: { start: "2019-01", label: "Jan 2019 — Sep 2023" },
+    role: "Frontend Engineer",
+    period: { start: "2019-01", label: "Jan 2019 – Sep 2023" },
     summary:
-      "Monterosa builds live audience engagement products for sports and media — interactive polls, predictions and live events at broadcast scale. Worked on the core real-time engagement platform with a legacy Ember.js codebase and an evolving design system. The team needed both modernisation (Ember → React) and a unified UI direction. Joined the team from Minsk in January 2019; relocated to Krakow in March 2022 and continued on the same team with the same scope and delivery cadence.",
+      "Monterosa builds live audience engagement products for sports and media — interactive polls, predictions and live events at broadcast scale. Worked on the core real-time engagement platform with a legacy Ember.js codebase and an evolving design system. The team needed both modernisation (Ember → React) and a unified UI direction. Joined the team from Minsk in January 2019; relocated to Kraków in March 2022 and continued on the same team with the same scope and delivery cadence.",
     responsibilities: [
       "Owned the design-system rewrite to the new visual language.",
       "Refactored the legacy Ember.js codebase for performance and maintainability.",
-      "Built and integrated React.js modules during progressive migration.",
+      "Built and integrated React modules during progressive migration.",
       "Wrote unit tests for new React modules and conducted code reviews.",
-      "Worked across Ember.js, React.js, TypeScript, SCSS, Handlebars, CoffeeScript and Zustand on the same product.",
+      "Worked across Ember.js, React, TypeScript, SCSS, Handlebars, CoffeeScript and Zustand on the same product.",
     ],
     achievements: [
       "Fully rewrote the design system to the new visual language; improved component file structure and accelerated project build.",
       "Delivered 20% performance gain on the legacy Ember.js codebase through targeted optimisation and refactoring.",
-      "Achieved 80-85%+ unit test coverage on the new React.js modules.",
+      "Achieved 80–85%+ unit test coverage on the new React modules.",
       "4+ year tenure on the same team — endorsed by the CTO and Engineering Lead as a high-trust contributor.",
     ],
     technologies: [
@@ -94,8 +94,8 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Belitsoft",
-    role: "Front-end Developer",
-    period: { start: "2014-08", label: "Aug 2014 — Dec 2018" },
+    role: "Frontend Developer",
+    period: { start: "2014-08", label: "Aug 2014 – Dec 2018" },
     summary:
       "Long-term and short-term frontend work for CMS-based platforms and reusable component libraries — including the Bossrevolution and WebMD platforms and the Lundberg Design site.",
     responsibilities: [
@@ -114,7 +114,7 @@ export const experience: ExperienceItemModel[] = [
   {
     company: "Belitsoft · Startup Labs · EPAM",
     role: "Earlier Career",
-    period: { start: "2011-07", label: "2011 — 2014" },
+    period: { start: "2011-07", label: "2011 – 2014" },
     summary:
       "Built web applications and reusable components at Belitsoft (2011–2013), maintained e-commerce and marketing sites at Startup Labs (2012–2013), and built Drupal CMS features and helped coordinate delivery at EPAM Systems (2013–2014).",
     responsibilities: [],
