@@ -19,7 +19,7 @@ export function ThemeToggle({ a11y }: Props) {
     <button
       type="button"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent hover:text-accent-foreground hover:cursor-pointer"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent hover:text-accent-foreground hover:cursor-pointer max-lg:touch-target"
     >
       <Sun aria-hidden className="h-4 w-4 dark:hidden" />
       <Moon aria-hidden className="hidden h-4 w-4 dark:inline" />

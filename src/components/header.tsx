@@ -60,12 +60,12 @@ export function Header({ navigation, a11y, locale, localeSwitcher, viewMode }: P
             window.history.pushState(null, "", "#hero");
             setPreviewId(undefined);
           }}
-          className="font-mono text-sm font-medium text-foreground transition-colors hover:text-primary"
+          className="font-mono text-sm font-medium text-foreground transition-colors hover:text-primary max-sm:tracking-tight"
         >
           {navigation.logo}
         </a>
 
-        <div className="flex items-center gap-2 whitespace-nowrap">
+        <div className="flex items-center gap-1 whitespace-nowrap sm:gap-2">
           {downloadAction && (
             <a
               href={downloadAction.href}

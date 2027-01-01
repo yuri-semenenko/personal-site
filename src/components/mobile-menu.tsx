@@ -43,7 +43,7 @@ export function MobileMenu({ navigation, a11y, className }: Props) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         className={cn(
-          "inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "touch-target inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className,
         )}
         aria-label={a11y.openMenu}
@@ -61,7 +61,7 @@ export function MobileMenu({ navigation, a11y, className }: Props) {
               render={
                 <a
                   href={item.href}
-                  className="rounded-md px-3 py-2 font-mono text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="touch-target flex items-center rounded-md px-3 py-2 font-mono text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
                 >
                   {item.label}
                 </a>

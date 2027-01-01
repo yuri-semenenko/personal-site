@@ -133,6 +133,13 @@
   }
 }
 
+/* Minimum hit area (44 CSS px) for touch controls; pair with a breakpoint variant
+   (max-lg:touch-target) so the compact desktop sizing is left alone. */
+@utility touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 @layer components {
   .hero-dots {
     background-image: radial-gradient(
