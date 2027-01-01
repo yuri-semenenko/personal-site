@@ -8,10 +8,10 @@ import { teaching } from "./teaching";
 import { mentoring } from "./mentoring";
 import { skills } from "./skills";
 import { education } from "./education";
+import { cases } from "./cases";
 import { projects } from "./projects";
 import { certifications } from "./certifications";
 import { testimonials } from "./testimonials";
-import { leadership } from "./leadership";
 import { principles } from "./principles";
 
 export const enContent: LocaleContent = {
@@ -24,9 +24,9 @@ export const enContent: LocaleContent = {
   mentoring,
   skills,
   education,
+  cases,
   projects,
   certifications,
   testimonials,
-  leadership,
   principles,
 };

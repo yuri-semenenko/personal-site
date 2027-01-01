@@ -4,7 +4,7 @@ export const ui: UiModel = {
   sections: {
     about: { eyebrow: "01 / About", title: "About" },
     experience: { eyebrow: "02 / Experience", title: "Experience" },
-    leadership: { eyebrow: "03 / Leadership", title: "Leadership & Engineering Impact" },
+    cases: { eyebrow: "03 / Engineering Cases", title: "Engineering Cases" },
     projects: { eyebrow: "04 / Projects", title: "Projects" },
     principles: { eyebrow: "05 / Principles", title: "How I Build Software" },
     teaching: { eyebrow: "06 / Teaching", title: "Teaching & Mentoring" },
@@ -16,15 +16,18 @@ export const ui: UiModel = {
   },
   labels: {
     highlights: "Highlights",
-    outcome: "Outcome",
-    role: "Role",
-    context: "Context",
-    action: "Action",
-    impact: "Impact",
     principle: "Principle",
     courses: "Courses",
     topics: "Topics",
     viewCredential: "View credential",
+    caseContext: "Context and constraints",
+    caseOptions: "Options considered",
+    caseDecision: "Decision and trade-offs",
+    caseOutcome: "What changed",
+    caseEvidence: "Artifacts and evidence",
+    before: "Before",
+    after: "After",
+    readCase: "Read the case",
   },
   statusLabels: {
     "open-to-work": "Open to work",
@@ -38,10 +41,6 @@ export const ui: UiModel = {
     freelance: "Available for freelance / contract",
     mentoring: "Open to mentoring",
     relocatable: "Open to relocation",
-  },
-  leadershipStatus: {
-    ongoing: "In flight",
-    delivered: "Delivered",
   },
   testimonialsNote: {
     prefix: "More recommendations available on",

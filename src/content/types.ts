@@ -31,11 +31,6 @@ export interface SeoModel {
   ogImage?: string;
 }
 
-export interface BadgeModel {
-  label: string;
-  variant?: BadgeVariant;
-}
-
 export interface LinkModel {
   label: string;
   href: string;
@@ -160,20 +155,6 @@ export interface EducationItemModel {
   description?: string;
 }
 
-export interface ProjectItemModel {
-  title: string;
-  company?: string;
-  period?: string;
-  summary: string;
-  role: string;
-  responsibilities: string[];
-  impact: string[];
-  technologies: string[];
-  links?: LinkModel[];
-  badges?: BadgeModel[];
-  featured?: boolean;
-}
-
 /** "Before -> after" architecture sketch. Rendered as an HTML figure (text boxes) with a decorative inline SVG arrow. */
 export interface CaseDiagramModel {
   /** Accessible one-sentence summary, rendered as <figcaption>. */
@@ -233,17 +214,6 @@ export interface TestimonialModel {
   sourceUrl?: string;
 }
 
-export type LeadershipStoryStatus = "ongoing" | "delivered";
-
-export interface LeadershipStoryModel {
-  title: string;
-  organization: string;
-  status: LeadershipStoryStatus;
-  context: string;
-  action: string;
-  outcome: string;
-}
-
 export interface PrincipleModel {
   title: string;
   body: string;
@@ -271,7 +241,7 @@ export interface UiModel {
   sections: {
     about: SectionHeadingModel;
     experience: SectionHeadingModel;
-    leadership: SectionHeadingModel;
+    cases: SectionHeadingModel;
     projects: SectionHeadingModel;
     principles: SectionHeadingModel;
     teaching: SectionHeadingModel;
@@ -284,18 +254,23 @@ export interface UiModel {
   };
   labels: {
     highlights: string;
-    outcome: string;
-    role: string;
-    context: string;
-    action: string;
-    impact: string;
     principle: string;
     courses: string;
     topics: string;
     viewCredential: string;
+    /** Engineering case slot headings. */
+    caseContext: string;
+    caseOptions: string;
+    caseDecision: string;
+    caseOutcome: string;
+    caseEvidence: string;
+    /** Diagram column headings. */
+    before: string;
+    after: string;
+    /** Link text from an experience entry to its case. */
+    readCase: string;
   };
   statusLabels: Record<StatusKey, string>;
-  leadershipStatus: Record<LeadershipStoryStatus, string>;
   testimonialsNote: {
     prefix: string;
     linkLabel: string;
@@ -336,9 +311,11 @@ export interface LocaleContent {
   mentoring: MentoringModel;
   skills: SkillGroupModel[];
   education: EducationItemModel[];
-  projects: ProjectItemModel[];
+  /** Engineering cases tied to roles in `experience` (`ExperienceItemModel.caseId`). */
+  cases: EngineeringCaseModel[];
+  /** Standalone projects, written as engineering cases too. */
+  projects: EngineeringCaseModel[];
   certifications: CertificationModel[];
   testimonials: TestimonialModel[];
-  leadership: LeadershipStoryModel[];
   principles: PrincipleModel[];
 }

@@ -158,12 +158,6 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       }
     });
 
-    it("every leadership status label is non-empty", () => {
-      for (const [key, label] of Object.entries(content.ui.leadershipStatus)) {
-        expect(label.trim(), `leadership status "${key}" label`).not.toBe("");
-      }
-    });
-
     it("testimonials note has a non-empty prefix and link label", () => {
       expect(content.ui.testimonialsNote.prefix.trim()).not.toBe("");
       expect(content.ui.testimonialsNote.linkLabel.trim()).not.toBe("");
@@ -211,19 +205,19 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       }
     }
 
-    it("experience, teaching, and project links are https when external, local otherwise", () => {
+    it("experience and teaching links are https when external, local otherwise", () => {
       content.experience.forEach((e, i) => checkLinks(e.links, `experience[${i}] ${e.company}`));
       content.teaching.forEach((t, i) => checkLinks(t.links, `teaching[${i}] ${t.organization}`));
-      content.projects.forEach((p, i) => checkLinks(p.links, `projects[${i}] ${p.title}`));
     });
 
-    it("the Projects navigation entry has content with accessible link labels", () => {
+    it("the Projects navigation entry has content with accessible evidence link labels", () => {
       expect(content.navigation.items.some((item) => item.sectionId === "projects")).toBe(true);
       expect(content.projects.length).toBeGreaterThan(0);
 
       for (const project of content.projects) {
-        for (const link of project.links ?? []) {
-          expect((link.ariaLabel ?? link.label).startsWith(link.label), link.href).toBe(true);
+        for (const evidence of project.evidence) {
+          if (!evidence.href) continue;
+          expect((evidence.ariaLabel ?? evidence.label).startsWith(evidence.label), evidence.href).toBe(true);
         }
       }
     });

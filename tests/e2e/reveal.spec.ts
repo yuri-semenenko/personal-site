@@ -6,7 +6,7 @@ import { ACTIVE_LOCALES, localePath } from "../../src/lib/locales";
 const SECTION_IDS = [
   "about",
   "experience",
-  "leadership",
+  "cases",
   "projects",
   "principles",
   "teaching",

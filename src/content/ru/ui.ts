@@ -4,7 +4,7 @@ export const ui: UiModel = {
   sections: {
     about: { eyebrow: "01 / Обо мне", title: "Обо мне" },
     experience: { eyebrow: "02 / Опыт", title: "Опыт" },
-    leadership: { eyebrow: "03 / Лидерство", title: "Лидерство и инженерное влияние" },
+    cases: { eyebrow: "03 / Инженерные кейсы", title: "Инженерные кейсы" },
     projects: { eyebrow: "04 / Проекты", title: "Проекты" },
     principles: { eyebrow: "05 / Принципы", title: "Как я подхожу к разработке" },
     teaching: { eyebrow: "06 / Преподавание", title: "Преподавание и менторинг" },
@@ -16,15 +16,18 @@ export const ui: UiModel = {
   },
   labels: {
     highlights: "Ключевое",
-    outcome: "Результат",
-    role: "Роль",
-    context: "Контекст",
-    action: "Действия",
-    impact: "Эффект",
     principle: "Принцип",
     courses: "Курсы",
     topics: "Темы",
     viewCredential: "Открыть сертификат",
+    caseContext: "Контекст и ограничения",
+    caseOptions: "Рассмотренные варианты",
+    caseDecision: "Решение и компромиссы",
+    caseOutcome: "Что изменилось",
+    caseEvidence: "Артефакты и подтверждения",
+    before: "До",
+    after: "После",
+    readCase: "Читать кейс",
   },
   statusLabels: {
     "open-to-work": "В поиске работы",
@@ -38,10 +41,6 @@ export const ui: UiModel = {
     freelance: "Доступен для фриланса / контрактов",
     mentoring: "Открыт к менторингу",
     relocatable: "Готов к релокации",
-  },
-  leadershipStatus: {
-    ongoing: "В процессе",
-    delivered: "Реализовано",
   },
   testimonialsNote: {
     prefix: "Больше рекомендаций — в",
