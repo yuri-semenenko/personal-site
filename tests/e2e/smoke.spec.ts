@@ -74,6 +74,45 @@ for (const locale of ACTIVE_LOCALES) {
       await expect.poll(async () => html.evaluate((el) => el.classList.contains("dark"))).toBe(!initialIsDark);
     });
 
+    test("theme toggle names the opposite theme from first paint and flips on click", async ({ page }) => {
+      // Stored dark theme: the name must already say "light" after hydration,
+      // not keep whatever the static HTML was rendered with.
+      await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+      await page.goto(path);
+
+      const html = page.locator("html");
+      await expect(html).toHaveClass(/dark/);
+      const toLight = page.getByRole("button", { name: ui.a11y.switchToLightTheme, exact: true });
+      await expect(toLight).toBeVisible();
+      await expect(page.getByRole("button", { name: ui.a11y.switchToDarkTheme, exact: true })).toHaveCount(0);
+
+      await toLight.click();
+      await expect(html).not.toHaveClass(/dark/);
+      const toDark = page.getByRole("button", { name: ui.a11y.switchToDarkTheme, exact: true });
+      await expect(toDark).toBeVisible();
+      await expect(page.getByRole("button", { name: ui.a11y.switchToLightTheme, exact: true })).toHaveCount(0);
+
+      await toDark.click();
+      await expect(html).toHaveClass(/dark/);
+      await expect(toLight).toBeVisible();
+    });
+
+    test("theme toggle name follows the system theme when nothing is stored", async ({ browser }) => {
+      for (const [colorScheme, expected] of [
+        ["dark", ui.a11y.switchToLightTheme],
+        ["light", ui.a11y.switchToDarkTheme],
+      ] as const) {
+        const context = await browser.newContext({ colorScheme });
+        const page = await context.newPage();
+        try {
+          await page.goto(path);
+          await expect(page.getByRole("button", { name: expected, exact: true })).toBeVisible();
+        } finally {
+          await context.close();
+        }
+      }
+    });
+
     test("header and hero offer the locale's CV download", async ({ page }) => {
       await page.goto(path);
 
