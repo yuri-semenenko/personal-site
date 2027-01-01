@@ -66,5 +66,6 @@ export const ui: UiModel = {
     switchToLightTheme: "Переключить на светлую тему",
     switchToDarkTheme: "Переключить на тёмную тему",
     viewCredential: "Открыть сертификат {title}",
+    readCase: "Читать кейс: {title}",
   },
 };

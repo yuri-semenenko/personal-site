@@ -298,6 +298,8 @@ export interface UiModel {
     switchToDarkTheme: string;
     /** Template; `{title}` is replaced with the credential title. */
     viewCredential: string;
+    /** Template; `{title}` is replaced with the case title. Starts with `labels.readCase`. */
+    readCase: string;
   };
 }
 

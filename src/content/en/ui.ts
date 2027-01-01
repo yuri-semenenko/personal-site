@@ -66,5 +66,6 @@ export const ui: UiModel = {
     switchToLightTheme: "Switch to light theme",
     switchToDarkTheme: "Switch to dark theme",
     viewCredential: "View credential: {title}",
+    readCase: "Read the case: {title}",
   },
 };

@@ -36,11 +36,11 @@ export function ExperienceSection({ items, cases, ui }: Props) {
               {caseTitle && (
                 <a
                   href={`#${item.caseId}`}
+                  aria-label={ui.a11y.readCase.replace("{title}", caseTitle)}
                   className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary max-lg:touch-target"
                 >
                   {ui.labels.readCase}
                   <ArrowRight aria-hidden="true" className="h-3 w-3" />
-                  <span className="sr-only">: {caseTitle}</span>
                 </a>
               )}
 
