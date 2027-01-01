@@ -60,18 +60,18 @@ export function Header({ navigation, a11y, locale, localeSwitcher, viewMode }: P
             window.history.pushState(null, "", "#hero");
             setPreviewId(undefined);
           }}
-          className="font-mono text-sm font-medium text-foreground transition-colors hover:text-primary"
+          className="inline-flex items-center font-mono text-sm font-medium text-foreground transition-colors hover:text-primary max-lg:touch-target max-sm:tracking-tight"
         >
           {navigation.logo}
         </a>
 
-        <div className="flex items-center gap-2 whitespace-nowrap">
+        <div className="flex items-center gap-1 whitespace-nowrap sm:gap-2">
           {downloadAction && (
             <a
               href={downloadAction.href}
               download={downloadAction.fileName}
               aria-label={downloadAction.ariaLabel}
-              className="hidden items-center gap-2 rounded-md bg-primary px-3 py-2 font-mono text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:inline-flex"
+              className="hidden items-center gap-2 rounded-md bg-primary px-3 py-2 font-mono text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background max-lg:touch-target sm:inline-flex"
             >
               <Download className="h-3.5 w-3.5" />
               {downloadAction.label}

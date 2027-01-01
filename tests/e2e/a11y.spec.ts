@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { ACTIVE_LOCALES, localePath } from "../../src/lib/locales";
+import { getContent } from "../../src/content";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -14,62 +16,73 @@ async function setTheme(page: import("@playwright/test").Page, theme: "light" | 
   }, theme);
 }
 
-test.describe("Landing page A11y (axe)", () => {
-  // The hero code card fades its lines in with a staggered opacity animation
-  // (~1s total). axe reads computed colors, so a scan that lands mid-flight sees
-  // partially-transparent text blended into the background and reports contrast
-  // violations that no user ever sees. Reduced motion makes the animated
-  // components render at their final state immediately, which is exactly the
-  // state we want to audit.
-  test.use({ contextOptions: { reducedMotion: "reduce" } });
+const VIEWPORTS = [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "mobile", width: 390, height: 844 },
+] as const;
 
-  test("no WCAG 2.1 AA violations — dark theme", async ({ page }) => {
-    await setTheme(page, "dark");
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveClass(/dark/);
+const THEMES = ["dark", "light"] as const;
 
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+for (const locale of ACTIVE_LOCALES) {
+  const path = localePath(locale);
+  const { ui } = getContent(locale);
 
-    expect.soft(results.violations, formatViolations(results.violations)).toEqual([]);
-  });
+  test.describe(`Landing page A11y (axe, ${locale})`, () => {
+    // The hero code card fades its lines in and the sections reveal on scroll, both
+    // with CSS animations. axe reads computed colors, so a scan that lands mid-flight
+    // sees partially-transparent text blended into the background and reports contrast
+    // violations that no user ever sees. Reduced motion renders everything at its final
+    // state immediately, which is exactly the state we want to audit.
+    test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  test("no WCAG 2.1 AA violations — light theme", async ({ page }) => {
-    await setTheme(page, "light");
-    await page.goto("/");
-    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    for (const viewport of VIEWPORTS) {
+      for (const theme of THEMES) {
+        test(`no WCAG 2.1 AA violations, ${theme} theme, ${viewport.name}`, async ({ page }) => {
+          await page.setViewportSize({ width: viewport.width, height: viewport.height });
+          await setTheme(page, theme);
+          await page.goto(path);
+          await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark)/);
 
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+          // Closed <details> content is not rendered, so axe would skip it. Open them to audit it too.
+          await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
 
-    expect.soft(results.violations, formatViolations(results.violations)).toEqual([]);
-  });
+          const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
 
-  test("no WCAG 2.1 AA violations — mobile menu open (dark)", async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      reducedMotion: "reduce",
-    });
-    const page = await context.newPage();
-    try {
-      await setTheme(page, "dark");
-      await page.goto("/");
-      await expect(page.locator("html")).toHaveClass(/dark/);
+          expect.soft(results.violations, formatViolations(results.violations)).toEqual([]);
+        });
+      }
+    }
 
-      await page.getByRole("button", { name: "Open menu" }).click();
-      const dialog = page.getByRole("dialog");
-      await expect(dialog).toBeVisible();
-      // Reduced motion collapses the Sheet's opacity transition, but keep the guard:
-      // scanning mid-transition makes axe read a partially-transparent button color
-      // and report a false contrast violation.
-      await expect.poll(async () => dialog.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    for (const theme of THEMES) {
+      test(`no WCAG 2.1 AA violations, mobile menu open (${theme})`, async ({ browser }) => {
+        const context = await browser.newContext({
+          viewport: { width: 390, height: 844 },
+          reducedMotion: "reduce",
+        });
+        const page = await context.newPage();
+        try {
+          await setTheme(page, theme);
+          await page.goto(path);
+          await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark)/);
 
-      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+          await page.getByRole("button", { name: ui.a11y.openMenu }).click();
+          const dialog = page.getByRole("dialog");
+          await expect(dialog).toBeVisible();
+          // Reduced motion collapses the Sheet's opacity transition, but keep the guard:
+          // scanning mid-transition makes axe read a partially-transparent button color
+          // and report a false contrast violation.
+          await expect.poll(async () => dialog.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
 
-      expect.soft(results.violations, formatViolations(results.violations)).toEqual([]);
-    } finally {
-      await context.close();
+          const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+
+          expect.soft(results.violations, formatViolations(results.violations)).toEqual([]);
+        } finally {
+          await context.close();
+        }
+      });
     }
   });
-});
+}
 
 function formatViolations(violations: Awaited<ReturnType<AxeBuilder["analyze"]>>["violations"]) {
   if (violations.length === 0) return "no violations";

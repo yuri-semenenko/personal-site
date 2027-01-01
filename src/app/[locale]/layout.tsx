@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { PrintHandler } from "@/components/print-handler";
 import { ScrollProgress } from "@/components/scroll-progress";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { ThemeProvider } from "@/components/theme-provider";
 import { getContent } from "@/content";
 import { SITE_URL } from "@/lib/site";
@@ -130,6 +131,7 @@ export default async function RootLayout({ children, params }: Props) {
         />
         <ThemeProvider>
           <PrintHandler />
+          <SmoothScroll />
           <ScrollProgress />
           {children}
         </ThemeProvider>

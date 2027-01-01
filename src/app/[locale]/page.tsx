@@ -1,6 +1,7 @@
 import { getContent } from "@/content";
 import type { Locale } from "@/content/types";
 import { STATUS_VARIANTS } from "@/content/statuses";
+import { isExpired } from "@/lib/expiry";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { ViewModeMain, ViewModeProvider, ViewModeShell } from "@/components/view-mode";
@@ -46,6 +47,8 @@ export default async function Home({ params }: Props) {
   const activeStatuses = profile.statuses
     .filter((s) => s.enabled)
     .map((s) => ({ key: s.key, label: ui.statusLabels[s.key], variant: STATUS_VARIANTS[s.key] }));
+  // TRADEOFF(ceiling: the page is static, so an expiry only takes effect on the next build; upgrade: scheduled redeploy or ISR revalidate): expired credentials are hidden at build time.
+  const activeCertifications = certifications.filter((item) => !isExpired(item.expires, new Date()));
 
   return (
     <ViewModeProvider>
@@ -68,7 +71,7 @@ export default async function Home({ params }: Props) {
           <TeachingSection items={teaching} mentoring={mentoring} ui={ui} />
           <TestimonialsSection items={testimonials} ui={ui} moreHref={linkedinContact?.href} />
           <SkillsSection groups={skills} ui={ui} />
-          <CertificationsSection items={certifications} ui={ui} />
+          <CertificationsSection items={activeCertifications} ui={ui} />
           <EducationSection items={education} ui={ui} />
           <ContactSection contacts={contacts} ui={ui} />
         </ViewModeMain>

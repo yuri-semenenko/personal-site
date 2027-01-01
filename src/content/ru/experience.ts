@@ -43,7 +43,7 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Synder",
-    role: "Senior Front-end Engineer",
+    role: "Senior Frontend Engineer",
     period: {
       start: "2023-11",
       label: "Ноябрь 2023 — Сентябрь 2024",
@@ -67,7 +67,7 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Monterosa",
-    role: "Front-end Engineer",
+    role: "Frontend Engineer",
     period: {
       start: "2019-01",
       label: "Январь 2019 — Сентябрь 2023",
@@ -103,7 +103,7 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Belitsoft",
-    role: "Front-end Developer",
+    role: "Frontend Developer",
     period: {
       start: "2014-08",
       label: "Август 2014 — Декабрь 2018",

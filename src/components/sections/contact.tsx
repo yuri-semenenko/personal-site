@@ -62,7 +62,6 @@ export function ContactSection({ contacts, ui }: Props) {
             <StaggeredItem as="li" key={item.type}>
               <a
                 href={item.href}
-                aria-label={item.ariaLabel}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noopener noreferrer" : undefined}
                 className="group flex items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

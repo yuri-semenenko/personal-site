@@ -62,7 +62,6 @@ export function TeachingSection({ items, mentoring, ui }: Props) {
                       <a
                         key={link.href}
                         href={link.href}
-                        aria-label={link.ariaLabel ?? link.label}
                         target={link.external ? "_blank" : undefined}
                         rel={link.external ? "noopener noreferrer" : undefined}
                         className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

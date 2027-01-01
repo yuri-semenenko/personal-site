@@ -63,6 +63,7 @@ export const ui: UiModel = {
     primaryNav: "Основная",
     mobileNav: "Мобильная",
     openMenu: "Открыть меню",
+    closeMenu: "Закрыть меню",
     switchToLightTheme: "Переключить на светлую тему",
     switchToDarkTheme: "Переключить на тёмную тему",
     viewCredential: "Открыть сертификат {title}",

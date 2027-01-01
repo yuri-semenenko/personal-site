@@ -74,6 +74,45 @@ for (const locale of ACTIVE_LOCALES) {
       await expect.poll(async () => html.evaluate((el) => el.classList.contains("dark"))).toBe(!initialIsDark);
     });
 
+    test("theme toggle names the opposite theme from first paint and flips on click", async ({ page }) => {
+      // Stored dark theme: the name must already say "light" after hydration,
+      // not keep whatever the static HTML was rendered with.
+      await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+      await page.goto(path);
+
+      const html = page.locator("html");
+      await expect(html).toHaveClass(/dark/);
+      const toLight = page.getByRole("button", { name: ui.a11y.switchToLightTheme, exact: true });
+      await expect(toLight).toBeVisible();
+      await expect(page.getByRole("button", { name: ui.a11y.switchToDarkTheme, exact: true })).toHaveCount(0);
+
+      await toLight.click();
+      await expect(html).not.toHaveClass(/dark/);
+      const toDark = page.getByRole("button", { name: ui.a11y.switchToDarkTheme, exact: true });
+      await expect(toDark).toBeVisible();
+      await expect(page.getByRole("button", { name: ui.a11y.switchToLightTheme, exact: true })).toHaveCount(0);
+
+      await toDark.click();
+      await expect(html).toHaveClass(/dark/);
+      await expect(toLight).toBeVisible();
+    });
+
+    test("theme toggle name follows the system theme when nothing is stored", async ({ browser }) => {
+      for (const [colorScheme, expected] of [
+        ["dark", ui.a11y.switchToLightTheme],
+        ["light", ui.a11y.switchToDarkTheme],
+      ] as const) {
+        const context = await browser.newContext({ colorScheme });
+        const page = await context.newPage();
+        try {
+          await page.goto(path);
+          await expect(page.getByRole("button", { name: expected, exact: true })).toBeVisible();
+        } finally {
+          await context.close();
+        }
+      }
+    });
+
     test("header and hero offer the locale's CV download", async ({ page }) => {
       await page.goto(path);
 
@@ -108,6 +147,47 @@ for (const locale of ACTIVE_LOCALES) {
         const cvLink = dialog.getByRole("link", { name: profile.cv.label });
         await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
         await expect(cvLink).toHaveAttribute("download", profile.cv.fileName);
+
+        await dialog.getByRole("button", { name: ui.a11y.closeMenu }).click();
+        await expect(dialog).toBeHidden();
+      } finally {
+        await context.close();
+      }
+    });
+
+    test("mobile menu stays reachable in landscape by scrolling", async ({ browser }) => {
+      const viewport = { width: 896, height: 414 };
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      try {
+        await page.goto(path);
+        await page.getByRole("button", { name: ui.a11y.openMenu }).click();
+
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        const contactLink = dialog.getByRole("link", { name: lastNavItem.label });
+        const cvLink = dialog.getByRole("link", { name: profile.cv.label });
+        const close = dialog.getByRole("button", { name: ui.a11y.closeMenu });
+
+        // Real wheel input over the menu, not scrollIntoView: the menu itself must scroll.
+        const box = (await dialog.boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        for (const link of [contactLink, cvLink]) {
+          await expect(async () => {
+            await page.mouse.wheel(0, 200);
+            const linkBox = (await link.boundingBox())!;
+            expect(linkBox.y).toBeGreaterThanOrEqual(0);
+            expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(viewport.height);
+          }).toPass({ timeout: 5_000 });
+        }
+        await expect(contactLink).toBeInViewport({ ratio: 1 });
+        await expect(cvLink).toBeInViewport({ ratio: 1 });
+        await expect(close).toBeInViewport({ ratio: 1 });
+
+        await contactLink.click();
+        await expect(dialog).toBeHidden();
+        await expect(page).toHaveURL(/#contact$/);
+        await expect(page.locator("#contact-heading")).toBeInViewport({ timeout: 10_000 });
       } finally {
         await context.close();
       }

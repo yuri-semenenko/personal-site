@@ -19,6 +19,10 @@ type Props = {
 };
 
 export function Footer({ contacts, logo, name }: Props) {
+  // TRADEOFF(ceiling: the page is static, so the year is frozen at the last deploy and only rolls over after the first
+  // deploy of a new year; upgrade: add `export const revalidate = 86400` to the page (ISR) or render the year on the
+  // client if a stale copyright year ever matters): keeps the footer free of runtime JS.
+  const year = new Date().getFullYear();
   const socialItems = contacts.filter((item) => item.href && iconMap[item.type] && item.visible);
 
   return (
@@ -35,7 +39,7 @@ export function Footer({ contacts, logo, name }: Props) {
                 aria-label={item.ariaLabel}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noopener noreferrer" : undefined}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md max-lg:touch-target text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <Icon className="h-4 w-4" />
               </a>
@@ -43,7 +47,7 @@ export function Footer({ contacts, logo, name }: Props) {
           })}
         </div>
         <p className="font-mono text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} {name}
+          &copy; {year} {name}
         </p>
       </div>
     </footer>

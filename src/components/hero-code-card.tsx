@@ -1,6 +1,4 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -15,8 +13,6 @@ type Props = {
 };
 
 export function HeroCodeCard({ className, name, fileName, role, also, location, focus, statuses }: Props) {
-  const reduced = useReducedMotion();
-
   const lines: Line[] = [
     [{ type: "kw", text: "const" }, { type: "sp" }, { type: "id", text: "yuri" }, { type: "p", text: " = {" }],
     [
@@ -84,20 +80,10 @@ export function HeroCodeCard({ className, name, fileName, role, also, location, 
       <pre className="whitespace-pre-wrap p-5 font-mono text-[0.8125rem] leading-6">
         <code>
           {lines.map((line, lineIdx) => (
-            <motion.span
-              key={lineIdx}
-              className="block"
-              initial={reduced ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.35,
-                delay: reduced ? 0 : 0.2 + lineIdx * 0.055,
-                ease: "easeOut",
-              }}
-            >
+            <span key={lineIdx} className="code-line block" style={{ "--code-line": lineIdx } as CSSProperties}>
               {line.map((token, i) => renderToken(token, i))}
               {line.length === 0 && " "}
-            </motion.span>
+            </span>
           ))}
         </code>
       </pre>
