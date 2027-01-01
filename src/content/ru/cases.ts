@@ -18,7 +18,7 @@ export const cases: EngineeringCaseModel[] = [
     ],
     // TODO(owner): Which alternatives did you weigh (for example a big-bang rewrite, micro-frontends, another framework)? What were the roughly 8 POCs about, and which were rejected and why? Who made the final call on each?
     options: [
-      "Я проверял архитектурные варианты на POC и ревьюил реализации в фронтенд-командах.",
+      "Я проверял архитектурные варианты на POC и проводил ревью реализаций во фронтенд-командах.",
       "Моё правило: прежде чем кто-то предложит переписывание, показать, что код можно улучшать постепенно.",
     ],
     // TODO(owner): What did the incremental approach cost (duplication while two stacks coexist, slower migration)? Which guardrails keep the legacy system safe (flags, parity tests, monitoring, rollback)?
@@ -26,7 +26,7 @@ export const cases: EngineeringCaseModel[] = [
       "Стратегия поэтапная: крупные UI-компоненты переезжают со старого стека на React, Storybook и Tailwind CSS.",
       "Я рассматриваю миграцию как два параллельных потока: строить новый стек и поддерживать старый. Если забыть про второй поток, он вернётся инцидентами.",
       "Данные в реальном времени идут через один внутренний клиент поверх Lightstreamer SDK, который используют несколько компонентов.",
-      "Я проверяю 2–4 PR в день как обязательный ревьюер, поэтому качество проверяется ещё до мержа.",
+      "Как обязательный ревьюер я смотрю 2–4 PR в день, поэтому качество контролируется ещё до мержа.",
     ],
     // TODO(owner): Any measurable result for StoneX (performance, incidents, velocity) or a migration percentage you can state?
     outcome: [
@@ -61,7 +61,7 @@ export const cases: EngineeringCaseModel[] = [
       "Я задавал стандарты фронтенда в четырёх продуктах через переработку ESLint и предложение по Component Library, не принуждая их к одной версии React.",
     // TODO(owner): Which React versions were in use? How were the four microfrontends composed and deployed? What did "inconsistent component states" mean concretely?
     context: [
-      "Synder: финтех B2B SaaS, который автоматизирует бухгалтерские процессы и интеграции с QuickBooks, Xero и платёжными сервисами.",
+      "Synder — финтех-продукт (B2B SaaS), который автоматизирует бухгалтерские процессы и интеграции с QuickBooks, Xero и платёжными сервисами.",
       "Я работал в четырёх микрофронтенд-продуктах на разных версиях React, с несогласованными состояниями компонентов и разным уровнем реализации.",
       "Общей UI-библиотеки не было.",
       "Продукту нужны были и ежедневная поставка, и долгосрочная консолидация стандартов фронтенда.",
@@ -69,7 +69,7 @@ export const cases: EngineeringCaseModel[] = [
     // TODO(owner): What did the research step compare (adopt an existing library vs build a custom one, and which ones)? Which alternatives were considered for the lint setup?
     options: [
       "Принудить четыре продукта к одной версии React или оставить каждый на своей.",
-      "Моя позиция: Storybook документирует уже принятое решение, а дизайн-система это договорённость между фронтендом, дизайном и продуктом.",
+      "Моя позиция: Storybook документирует уже принятое решение, а дизайн-система — это договорённость между фронтендом, дизайном и продуктом.",
     ],
     // TODO(owner): What did stricter lint rules cost (noise, migration of existing code, autofix rollout)? What did the library deliberately defer?
     decision: [
@@ -124,7 +124,7 @@ export const cases: EngineeringCaseModel[] = [
     // TODO(owner): Which alternatives were actually weighed (full rewrite, an Ember upgrade path, another framework)? Who proposed incremental over rewrite, and why Zustand for state?
     options: [
       "Альтернативой постепенной миграции было крупное переписывание.",
-      "Моё правило: большие переписывания это скорее организационные проекты, чем инженерные, поэтому сначала я показываю, что код можно улучшать постепенно.",
+      "Моё правило: большие переписывания — это скорее организационные проекты, чем инженерные, поэтому сначала я показываю, что код можно улучшать постепенно.",
     ],
     // TODO(owner): What did running Ember, Handlebars, CoffeeScript and React side by side cost? How was visual regression handled, and what was the coverage policy for legacy code?
     decision: [
