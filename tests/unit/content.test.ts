@@ -6,6 +6,34 @@ import { STATUS_VARIANTS } from "@/content/statuses";
 import type { LinkModel } from "@/content/types";
 import { ACTIVE_LOCALES } from "@/lib/locales";
 
+/** Machine-readable fields: ISO-like dates and URLs legitimately contain hyphens between digits. */
+const MACHINE_FIELDS = new Set([
+  "start",
+  "issued",
+  "expires",
+  "date",
+  "href",
+  "fileUrl",
+  "credentialUrl",
+  "sourceUrl",
+  "ogImage",
+]);
+
+/** Every user-facing string in a content tree, paired with its path for readable failures. */
+function userFacingStrings(value: unknown, path = "content"): Array<[path: string, text: string]> {
+  if (typeof value === "string") return [[path, value]];
+  if (Array.isArray(value)) return value.flatMap((item, index) => userFacingStrings(item, `${path}[${index}]`));
+  if (value !== null && typeof value === "object") {
+    return Object.entries(value)
+      .filter(([key]) => !MACHINE_FIELDS.has(key))
+      .flatMap(([key, child]) => userFacingStrings(child, `${path}.${key}`));
+  }
+  return [];
+}
+
+/** `10-15`, `30-40%`, `1-2`: a numeric range typed with a hyphen-minus instead of an en dash. */
+const HYPHEN_RANGE = /\b\d+-\d+\b/;
+
 describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
   const content = getContent(locale);
   describe("navigation", () => {
@@ -155,6 +183,16 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
         if (!t.sourceUrl) continue;
         expect(t.sourceUrl.startsWith("https://"), `testimonial by ${t.author}`).toBe(true);
       }
+    });
+  });
+
+  describe("typography", () => {
+    it("no user-facing string uses a hyphen-minus numeric range (write 10–15, not 10-15)", () => {
+      const offenders = userFacingStrings(content)
+        .filter(([, text]) => HYPHEN_RANGE.test(text))
+        .map(([path, text]) => `${path}: ${text.match(HYPHEN_RANGE)![0]}`);
+
+      expect(offenders).toEqual([]);
     });
   });
 
