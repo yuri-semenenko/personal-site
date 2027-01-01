@@ -1,5 +1,7 @@
-/* Override Framer Motion WAAPI animations that CSS @media print cannot reach.
-   beforeprint event sets data-printing on <html>; afterprint removes it. */
+/* Force content visible and motion off for printing, including the
+   [data-reveal="hidden"] state set by useReveal and any animation or transition
+   still running (PrintHandler finishes those). The beforeprint event sets
+   data-printing on <html>; afterprint removes it. */
 [data-printing],
 [data-printing] * {
   animation: none !important;
@@ -35,7 +37,7 @@
     margin: 15mm 12mm;
   }
 
-  /* Kill all motion — also resets Motion's inline opacity:0 / translateY initial state */
+  /* Kill all motion — also resets the [data-reveal="hidden"] opacity:0 / translateY state */
   *,
   *::before,
   *::after {

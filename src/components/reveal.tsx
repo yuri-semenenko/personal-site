@@ -1,30 +1,25 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "motion/react";
-import { useMemo, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useReveal } from "@/hooks/use-reveal";
 
-type RevealProps = Omit<HTMLMotionProps<"div">, "ref"> & {
+// Markup is always rendered fully visible. The hidden/shown states and the
+// animation live in globals.css under [data-reveal]; `useReveal` decides when
+// they are applied.
+
+type RevealProps = Omit<ComponentPropsWithoutRef<"div">, "ref"> & {
   delay?: number;
   children: ReactNode;
 };
 
-const REVEAL_INITIAL = { opacity: 0, y: 28 };
-const REVEAL_ANIMATE = { opacity: 1, y: 0 };
-const VIEWPORT = { once: true, margin: "0px 0px -120px 0px" };
-const REVEAL_EASE = [0.22, 1, 0.36, 1] as const;
+export function Reveal({ delay = 0, children, ...props }: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useReveal(ref, { delay });
 
-export function Reveal({ delay = 0, children, className, ...props }: RevealProps) {
   return (
-    <motion.div
-      initial={REVEAL_INITIAL}
-      whileInView={REVEAL_ANIMATE}
-      viewport={VIEWPORT}
-      transition={{ duration: 0.7, delay, ease: REVEAL_EASE }}
-      className={className}
-      {...props}
-    >
+    <div ref={ref} {...props}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -37,21 +32,14 @@ type StaggeredListProps = {
   stagger?: number;
 };
 
-export function StaggeredList({ children, className, as = "div", stagger = 0.09 }: StaggeredListProps) {
-  const variants = useMemo(() => ({ hidden: {}, visible: { transition: { staggerChildren: stagger } } }), [stagger]);
+const StaggerContext = createContext(0);
 
-  const sharedProps = {
-    initial: "hidden" as const,
-    whileInView: "visible" as const,
-    viewport: VIEWPORT,
-    variants,
-    className,
-    children,
-  };
-
-  if (as === "ul") return <motion.ul {...sharedProps} />;
-  if (as === "ol") return <motion.ol {...sharedProps} />;
-  return <motion.div {...sharedProps} />;
+export function StaggeredList({ children, className, as: Tag = "div", stagger = 0.09 }: StaggeredListProps) {
+  return (
+    <StaggerContext.Provider value={stagger}>
+      <Tag className={className}>{children}</Tag>
+    </StaggerContext.Provider>
+  );
 }
 
 type ItemTag = "div" | "li";
@@ -62,26 +50,14 @@ type StaggeredItemProps = {
   as?: ItemTag;
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
-  },
-};
+export function StaggeredItem({ children, className, as: Tag = "div" }: StaggeredItemProps) {
+  const ref = useRef<HTMLDivElement & HTMLLIElement>(null);
+  const stagger = useContext(StaggerContext);
+  useReveal(ref, { stagger });
 
-export function StaggeredItem({ children, className, as = "div" }: StaggeredItemProps) {
-  if (as === "li") {
-    return (
-      <motion.li variants={itemVariants} className={className}>
-        {children}
-      </motion.li>
-    );
-  }
   return (
-    <motion.div variants={itemVariants} className={className}>
+    <Tag ref={ref} className={className}>
       {children}
-    </motion.div>
+    </Tag>
   );
 }
