@@ -3,16 +3,17 @@ import { ACTIVE_LOCALES, localePath } from "../../src/lib/locales";
 import { getContent } from "../../src/content";
 
 const MIN_TOUCH_TARGET = 44;
+// Tailwind `sm`: the header CV link shows from here up.
+const CV_LINK_MIN_VIEWPORT = 640;
 
 for (const locale of ACTIVE_LOCALES) {
   const path = localePath(locale);
   const { navigation, ui } = getContent(locale);
+  const downloadAction = navigation.actions[0];
 
   test.describe(`Touch targets (${locale})`, () => {
-    for (const width of [360, 390]) {
-      test(`mobile ${width}px: controls are at least ${MIN_TOUCH_TARGET}px and the header fits`, async ({
-        browser,
-      }) => {
+    for (const width of [360, 390, 640, 768]) {
+      test(`${width}px: controls are at least ${MIN_TOUCH_TARGET}px and the header fits`, async ({ browser }) => {
         const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
         const page = await context.newPage();
         try {
@@ -31,7 +32,14 @@ for (const locale of ACTIVE_LOCALES) {
           };
 
           const header = page.getByRole("banner");
+          const cvLink = header.getByRole("link", { name: downloadAction.ariaLabel, exact: true });
+          const showsCvLink = width >= CV_LINK_MIN_VIEWPORT;
+          if (showsCvLink) await expect(cvLink).toBeVisible();
+          else await expect(cvLink).toBeHidden();
+
           const headerControls = [
+            await expectTarget("logo", header.getByRole("link", { name: navigation.logo, exact: true })),
+            ...(showsCvLink ? [await expectTarget("header CV link", cvLink)] : []),
             ...(await Promise.all(
               ACTIVE_LOCALES.map((target) =>
                 expectTarget(
