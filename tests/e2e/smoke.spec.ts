@@ -1,14 +1,55 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { ACTIVE_LOCALES, DEFAULT_LOCALE, localePath } from "../../src/lib/locales";
 import { getContent } from "../../src/content";
+
+// The scroll-spy watches a band from 25% to 35% of the viewport height (800px tall: 200 to 280px).
+const SPY_BAND_TOP = 220;
+
+/** Scrolls instantly so the section's top edge sits inside the scroll-spy band. */
+async function scrollSectionIntoBand(page: Page, id: string) {
+  await page.evaluate(
+    ([sectionId, offset]) => {
+      const top = document.getElementById(sectionId)!.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: "instant" });
+    },
+    [id, SPY_BAND_TOP] as const,
+  );
+}
+
+/** Horizontal mode: pixels between the scroll position and the left edge of the section's panel. */
+function distanceToPanel(page: Page, id: string) {
+  return page.evaluate((sectionId) => {
+    const main = document.querySelector('main[data-view-mode-main="horizontal"]');
+    const panel = document.getElementById(sectionId)?.closest("[data-view-mode-panel]");
+    if (!(main instanceof HTMLElement) || !(panel instanceof HTMLElement)) return Number.POSITIVE_INFINITY;
+    return Math.abs(main.scrollLeft - panel.offsetLeft);
+  }, id);
+}
 
 for (const locale of ACTIVE_LOCALES) {
   const path = localePath(locale);
   const { profile, navigation, ui } = getContent(locale);
+  const primaryIds = new Set(navigation.items.map((item) => item.sectionId));
+  const sectionIds = navigation.horizontalItems!.flatMap((item) => item.sectionId ?? []);
   const experienceItem = navigation.items.find((item) => item.sectionId === "experience");
   const contactItem = navigation.items.find((item) => item.sectionId === "contact");
   const firstNavItem = navigation.items[0];
   const lastNavItem = navigation.items[navigation.items.length - 1];
+
+  /** A link is active only when the section in view is itself a primary item; otherwise none is. */
+  const expectScrollSpyAt = async (page: Page, id: string) => {
+    const primaryNav = page.getByRole("navigation", { name: ui.a11y.primaryNav });
+    const active = primaryNav.locator('a[aria-current="page"]');
+    const indicator = primaryNav.locator('[data-slot="primary-nav-indicator"]');
+
+    if (primaryIds.has(id)) {
+      await expect(active, `active link at #${id}`).toHaveAttribute("href", `#${id}`);
+      await expect(indicator, `indicator at #${id}`).toHaveCount(1);
+    } else {
+      await expect(active, `no active link at #${id}`).toHaveCount(0);
+      await expect(indicator, `no indicator at #${id}`).toHaveCount(0);
+    }
+  };
 
   test.describe(`Landing page smoke (${locale})`, () => {
     test("loads with title, lang, landmarks, and hero headline", async ({ page }) => {
@@ -102,6 +143,41 @@ for (const locale of ACTIVE_LOCALES) {
         await expect(primaryNav.locator('a[aria-current="page"]')).toHaveCount(1);
       }
     });
+
+    test("desktop scroll-spy highlights primary sections only, going down and back up", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(path);
+
+      for (const id of [...sectionIds, ...[...sectionIds].reverse()]) {
+        await scrollSectionIntoBand(page, id);
+        await expectScrollSpyAt(page, id);
+      }
+    });
+
+    for (const target of ["teaching", "skills"]) {
+      test(`switching to horizontal opens the section in view (${target}), not the one in the URL hash`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(`${path}#about`);
+        await scrollSectionIntoBand(page, target);
+        await expectScrollSpyAt(page, target);
+        await expect(page).toHaveURL(/#about$/);
+
+        await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+
+        await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+        await expect.poll(() => distanceToPanel(page, target)).toBeLessThan(4);
+        const { label } = navigation.horizontalItems!.find((item) => item.sectionId === target)!;
+        const link = page.getByRole("navigation", { name: ui.a11y.primaryNav }).getByRole("link", {
+          name: label,
+          exact: true,
+        });
+        await expect(link).toHaveAttribute("aria-current", "page");
+      });
+    }
 
     test("theme toggle switches between light and dark", async ({ page }) => {
       await page.goto(path);
@@ -336,33 +412,19 @@ test.describe("View mode", () => {
   });
 
   test("switches horizontal mode to the current vertical section", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
 
-    const primaryNav = page.getByRole("navigation", { name: ui.a11y.primaryNav });
-    await page.evaluate(() => document.getElementById("skills")?.scrollIntoView());
-    const activeHref = await primaryNav.locator('a[aria-current="page"]').getAttribute("href");
-    expect(activeHref?.startsWith("#")).toBe(true);
+    // Skills has no primary nav item, so no link is active: the closest section decides.
+    await scrollSectionIntoBand(page, "skills");
+    await expect(
+      page.getByRole("navigation", { name: ui.a11y.primaryNav }).locator('a[aria-current="page"]'),
+    ).toHaveCount(0);
 
     await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
 
-    const main = page.getByRole("main");
-    await expect(main).toHaveAttribute("data-view-mode-main", "horizontal");
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const mainElement = document.querySelector('main[data-view-mode-main="horizontal"]');
-          const activeLink = document.querySelector('nav[aria-label="Primary"] a[aria-current="page"]');
-          const sectionId = activeLink?.getAttribute("href")?.slice(1);
-          const panel = sectionId ? document.getElementById(sectionId)?.closest("[data-view-mode-panel]") : null;
-
-          if (!(mainElement instanceof HTMLElement) || !(panel instanceof HTMLElement)) {
-            return Number.POSITIVE_INFINITY;
-          }
-
-          return Math.abs(mainElement.scrollLeft - panel.offsetLeft);
-        }),
-      )
-      .toBeLessThan(4);
+    await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+    await expect.poll(() => distanceToPanel(page, "skills")).toBeLessThan(4);
   });
 
   test("switches vertical mode to the current horizontal section", async ({ page }) => {

@@ -154,8 +154,7 @@ export function ViewModeProvider({ children }: { children: ReactNode }) {
 
   const setPreference = useCallback((mode: ViewMode) => {
     if (mode === "horizontal") {
-      pendingSectionRef.current.horizontal =
-        getActiveNavigationSectionId() || window.location.hash.slice(1) || getClosestVerticalSectionId();
+      pendingSectionRef.current.horizontal = getActiveNavigationSectionId() || getClosestVerticalSectionId();
     } else {
       pendingSectionRef.current.vertical = getActiveNavigationSectionId() || window.location.hash.slice(1);
     }
@@ -287,7 +286,7 @@ export function ViewModeMain({ children }: { children: ReactNode }) {
       return () => cancelAnimationFrame(frame);
     }
 
-    const sectionId = window.location.hash.slice(1) || pendingSectionRef.current.horizontal;
+    const sectionId = pendingSectionRef.current.horizontal || window.location.hash.slice(1);
     pendingSectionRef.current.horizontal = undefined;
     if (!sectionId) return;
 

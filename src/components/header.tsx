@@ -27,9 +27,12 @@ export function Header({ navigation, a11y, locale, localeSwitcher, viewMode }: P
     [effectiveMode, navigation.horizontalItems, navigation.items],
   );
 
+  // Observe every section in both modes, not just the visible nav items: while a section without a
+  // primary item is in view, no link is active instead of the last primary one staying highlighted.
+  const allItems = navigation.horizontalItems ?? navigation.items;
   const sectionIds = useMemo(
-    () => navItems.map((item) => item.sectionId).filter((id): id is string => Boolean(id)),
-    [navItems],
+    () => allItems.map((item) => item.sectionId).filter((id): id is string => Boolean(id)),
+    [allItems],
   );
   const trackedSectionIds = useMemo(
     () => (effectiveMode === "horizontal" && !sectionIds.includes("hero") ? ["hero", ...sectionIds] : sectionIds),
