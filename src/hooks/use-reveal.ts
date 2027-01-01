@@ -51,7 +51,7 @@ function getObserver() {
  * been applied, so "below the viewport" is judged against where the user really
  * is. Anything that happens earlier simply stays visible, which is the safe side.
  */
-function whenSettled(callback: () => void) {
+export function whenSettled(callback: () => void) {
   let frame = 0;
   const schedule = () => {
     frame = requestAnimationFrame(() => {
@@ -68,15 +68,25 @@ function whenSettled(callback: () => void) {
   };
 }
 
+/** The decoded `#hash` id, or "" when there is none or the fragment is malformed (`/#100%`). */
+function anchorId() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Distance the page still has to scroll to bring the `#hash` target into view.
- * An anchor jump is applied by the browser after `load` (and smoothly, under
- * `scroll-behavior: smooth`), so at settle time the viewport has not arrived yet.
- * Counting that distance keeps everything up to the end of the target's viewport
- * visible: the content the visitor asked for must never be hidden.
+ * The browser applies an anchor jump after `load`, and `SmoothScroll` keeps it
+ * instant, so the viewport has normally arrived by settle time. This is the
+ * safety net for a jump that lands late: counting the distance keeps everything
+ * up to the end of the target's viewport visible, because the content the
+ * visitor asked for must never be hidden.
  */
 function pendingAnchorDistance() {
-  const id = decodeURIComponent(window.location.hash.slice(1));
+  const id = anchorId();
   const target = id ? document.getElementById(id) : null;
   return target ? Math.max(0, target.getBoundingClientRect().top) : 0;
 }

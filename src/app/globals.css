@@ -107,8 +107,13 @@
   html {
     @apply font-sans;
     font-size: 18px;
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+  }
+  /* Set by <SmoothScroll> once the page has settled. The initial anchor jump must stay
+     instant: web fonts swap in after load and reflow the page, and a smooth scroll already
+     in flight is not retargeted, so it would end at the wrong place. */
+  html[data-smooth-scroll] {
+    scroll-behavior: smooth;
   }
   h1,
   h2,

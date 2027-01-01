@@ -69,6 +69,23 @@ function hiddenInViewport(page: Page) {
   );
 }
 
+/** Resolves once web fonts are loaded and neither the scroll position nor the page height moves for 400ms. */
+async function waitForStableLayout(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const before = [window.scrollY, document.documentElement.scrollHeight];
+        setTimeout(
+          () => resolve(before[0] === window.scrollY && before[1] === document.documentElement.scrollHeight),
+          400,
+        );
+      }),
+    undefined,
+    { timeout: 15_000 },
+  );
+}
+
 for (const locale of ACTIVE_LOCALES) {
   const path = localePath(locale);
   const { cases, projects } = getContent(locale);
@@ -213,5 +230,81 @@ for (const locale of ACTIVE_LOCALES) {
         }
       });
     }
+
+    test("a malformed #fragment is no anchor target: no errors, and content still reveals", async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.goto(`${path}#100%`, { waitUntil: "load" });
+      await expect.poll(() => page.locator('[data-reveal="hidden"]').count()).toBeGreaterThan(0);
+      expect(await hiddenInViewport(page)).toEqual([]);
+
+      const contact = page.locator("#contact-heading");
+      await contact.scrollIntoViewIfNeeded();
+      await expect.poll(() => effectiveOpacity(contact)).toBe(1);
+      expect(errors).toEqual([]);
+    });
+
+    test.describe("late web fonts", () => {
+      test.use({ viewport: { width: 390, height: 844 } });
+
+      test(`${path}#contact still ends with its heading in the viewport`, async ({ page }) => {
+        // Fonts swap in after the anchor jump and reflow the page above the target.
+        await page.route("**/*.woff2", async (route) => {
+          await new Promise((resolve) => setTimeout(resolve, 800));
+          await route.continue();
+        });
+        await page.goto(`${path}#contact`, { waitUntil: "load" });
+        await waitForStableLayout(page);
+
+        const heading = page.locator("#contact-heading");
+        const top = await heading.evaluate((el) => el.getBoundingClientRect().top);
+        expect(top).toBeGreaterThanOrEqual(0);
+        expect(top).toBeLessThan(844);
+        await expect(heading).toBeInViewport();
+      });
+    });
+
+    test("smooth scrolling switches on once the page has settled", async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      const html = page.locator("html");
+
+      await expect(html).toHaveAttribute("data-smooth-scroll", "");
+      expect(await html.evaluate((el) => getComputedStyle(el).scrollBehavior)).toBe("smooth");
+
+      // A nav click now animates: the first frames land between the start and the target.
+      const frames = await page.evaluate(
+        () =>
+          new Promise<number[]>((resolve) => {
+            const seen: number[] = [];
+            document.querySelector<HTMLAnchorElement>('header nav a[href="#skills"]')!.click();
+            const sample = () => {
+              seen.push(window.scrollY);
+              if (seen.length < 12) requestAnimationFrame(sample);
+              else resolve(seen);
+            };
+            requestAnimationFrame(sample);
+          }),
+      );
+      await waitForStableLayout(page);
+      const target = await page.evaluate(() => window.scrollY);
+      expect(target).toBeGreaterThan(0);
+      expect(frames.some((y) => y > 0 && y < target)).toBe(true);
+    });
+
+    test("smooth scrolling stays off under reduced motion", async ({ browser }) => {
+      const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+      const page = await context.newPage();
+      try {
+        await page.goto(path);
+        const html = page.locator("html");
+
+        await expect(html).toHaveAttribute("data-smooth-scroll", "");
+        expect(await html.evaluate((el) => getComputedStyle(el).scrollBehavior)).toBe("auto");
+      } finally {
+        await context.close();
+      }
+    });
   });
 }
