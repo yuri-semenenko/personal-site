@@ -69,9 +69,9 @@ export const experience: ExperienceItemModel[] = [
     company: "Belitsoft · Startup Labs · EPAM",
     role: "Earlier Career",
     period: { start: "2011-07", label: "2011 – 2014" },
-    // TODO(owner): Which company was the Fishpond.com.au work for? The previous text listed it without naming one, and it is placed under Startup Labs here.
+    // TODO(owner): Which company was the Fishpond.com.au work for? The summary names the store without tying it to a company.
     summary:
-      "Belitsoft (2011–2013): web applications and reusable component sets that sped up delivery across multiple client projects. Startup Labs (2012–2013): maintained e-commerce and marketing sites and supported the Fishpond.com.au online store as a frontend contributor. EPAM Systems (2013–2014): Drupal CMS features, cross-browser corporate and advertising sites, email templates, and help with coordinating delivery.",
+      "Belitsoft (2011–2013): web applications and reusable component sets that sped up delivery across multiple client projects. Startup Labs (2012–2013): maintained e-commerce and marketing sites. EPAM Systems (2013–2014): Drupal CMS features, cross-browser corporate and advertising sites, email templates, and help with coordinating delivery. I also supported the Fishpond.com.au online store as a frontend contributor.",
     technologies: ["HTML", "CSS", "JavaScript", "jQuery"],
   },
 ];

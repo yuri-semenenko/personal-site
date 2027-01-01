@@ -10,7 +10,7 @@ export const experience: ExperienceItemModel[] = [
     },
     // TODO(owner): Is "publicly listed" acceptable here? The site said NYSE-listed, but public filings show Nasdaq, so no exchange is named.
     summary:
-      "Lead Developer на бизнес-критичной финтех-платформе институционального брокера, акции которого торгуются на бирже. После первого года получил повышение с Senior Frontend Engineer до Staff Engineer III, а в декабре 2026 года стал Lead Developer. Менторю 1–2 junior-разработчиков и помогаю переводить фронтенд со Sitecore, .NET, JavaScript и Preact на React, Next.js и TypeScript.",
+      "Работаю над бизнес-критичной финтех-платформой институционального брокера, акции которого торгуются на бирже. После первого года получил повышение с Senior Frontend Engineer до Staff Engineer III, а в декабре 2026 года стал Lead Developer. Менторю 1–2 junior-разработчиков и помогаю переводить фронтенд со Sitecore, .NET, JavaScript и Preact на React, Next.js и TypeScript.",
     technologies: [
       "React",
       "Next.js",
@@ -37,7 +37,7 @@ export const experience: ExperienceItemModel[] = [
       label: "Ноябрь 2023 — Сентябрь 2024",
     },
     summary:
-      "Senior Frontend Engineer в финтех B2B SaaS-компании, которая автоматизирует бухгалтерские процессы для QuickBooks, Xero и платёжных сервисов. Я работал в четырёх микрофронтенд-продуктах вместе с product owner'ами, бэкенд-разработчиками, дизайнерами и QA и выпускал новые страницы и фронтенд-сервисы. Также проводил код-ревью, переработал ESLint и предложил Component Library.",
+      "Synder — финтех-продукт (B2B SaaS), который автоматизирует бухгалтерские процессы для QuickBooks, Xero и платёжных сервисов. Я работал в четырёх микрофронтенд-продуктах вместе с product owner'ами, бэкенд-разработчиками, дизайнерами и QA и выпускал новые страницы и фронтенд-сервисы. Также проводил код-ревью, переработал ESLint и предложил Component Library.",
     technologies: ["React", "Redux", "RTK Query", "TypeScript", "ESLint", "Microfrontends"],
     featured: true,
     caseId: "case-synder",
@@ -50,7 +50,7 @@ export const experience: ExperienceItemModel[] = [
       label: "Январь 2019 — Сентябрь 2023",
     },
     summary:
-      "Frontend Engineer на ядре платформы вовлечения аудитории в реальном времени в Monterosa, компании, которая делает live-продукты для спорта и медиа. Я рефакторил legacy-код на Ember.js, переработал дизайн-систему и писал React-модули при постепенной миграции. Пришёл из Минска в январе 2019 года, в марте 2022 года переехал в Краков и остался в той же команде и зоне ответственности, всего более четырёх лет.",
+      "Monterosa делает live-продукты для вовлечения аудитории в спорте и медиа. Я работал над ядром платформы, которая обрабатывает данные в реальном времени: рефакторил legacy-код на Ember.js, переработал дизайн-систему и писал React-модули в ходе постепенной миграции. Пришёл из Минска в январе 2019 года, в марте 2022 года переехал в Краков и остался в той же команде и зоне ответственности, всего более четырёх лет.",
     technologies: [
       "Ember.js",
       "React",
@@ -81,9 +81,9 @@ export const experience: ExperienceItemModel[] = [
     company: "Belitsoft · Startup Labs · EPAM",
     role: "Начало карьеры",
     period: { start: "2011-07", label: "2011 — 2014" },
-    // TODO(owner): Which company was the Fishpond.com.au work for? The previous text listed it without naming one, and it is placed under Startup Labs here.
+    // TODO(owner): Which company was the Fishpond.com.au work for? The summary names the store without tying it to a company.
     summary:
-      "Belitsoft (2011–2013): веб-приложения и наборы переиспользуемых компонентов, которые ускорили разработку в нескольких клиентских проектах. Startup Labs (2012–2013): поддержка интернет-магазинов и маркетинговых сайтов, включая интернет-магазин Fishpond.com.au, где я работал как фронтенд-разработчик. EPAM Systems (2013–2014): функциональность Drupal CMS, кроссбраузерные корпоративные и рекламные сайты, email-шаблоны и помощь в координации поставки.",
+      "Belitsoft (2011–2013): веб-приложения и наборы переиспользуемых компонентов, которые ускорили разработку в нескольких клиентских проектах. Startup Labs (2012–2013): поддержка интернет-магазинов и маркетинговых сайтов. EPAM Systems (2013–2014): функциональность Drupal CMS, кроссбраузерные корпоративные и рекламные сайты, email-шаблоны и помощь в координации выпуска изменений. Также участвовал в поддержке интернет-магазина Fishpond.com.au как фронтенд-разработчик.",
     technologies: ["HTML", "CSS", "JavaScript", "jQuery", "Drupal"],
   },
 ];
