@@ -41,6 +41,22 @@ for (const locale of ACTIVE_LOCALES) {
       await expect(page.locator("#contact-heading")).toBeInViewport();
     });
 
+    test("both calls to action stay in view in horizontal mode at 1280x800", async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+      const page = await context.newPage();
+      try {
+        await page.addInitScript(() => localStorage.setItem("view-mode", "horizontal"));
+        await page.goto(path);
+
+        await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+        const hero = page.locator("#hero");
+        await expect(hero.getByRole("link", { name: profile.cv.label })).toBeInViewport({ ratio: 1 });
+        await expect(hero.getByRole("link", { name: profile.cta.contact })).toBeInViewport({ ratio: 1 });
+      } finally {
+        await context.close();
+      }
+    });
+
     test("both calls to action are on the first mobile screen", async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();

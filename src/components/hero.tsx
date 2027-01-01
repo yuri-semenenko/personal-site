@@ -58,7 +58,7 @@ export function Hero({ profile }: Props) {
     <section
       ref={sectionRef}
       id="hero"
-      className="group/hero relative isolate overflow-hidden px-4 pb-20 pt-12 sm:px-6 sm:pb-28 sm:pt-20"
+      className="group/hero relative isolate overflow-hidden px-4 pb-20 pt-12 sm:px-6 sm:pb-28 sm:pt-16"
     >
       <div
         aria-hidden
@@ -115,14 +115,14 @@ export function Hero({ profile }: Props) {
             <p className="font-mono text-sm text-muted-foreground">{profile.location}</p>
             <h1 className="mt-4 text-5xl tracking-tight text-foreground sm:text-6xl lg:text-7xl">{profile.name}</h1>
             <p className="mt-4 max-w-xl text-xl text-muted-foreground sm:text-2xl">{profile.headline}</p>
-            <p className="mt-4 max-w-xl text-base text-foreground sm:text-lg">{profile.specialization}</p>
+            <p className="mt-3 max-w-xl text-base text-foreground sm:text-lg">{profile.specialization}</p>
 
-            <p className="mt-8 inline-flex max-w-xl items-start gap-2 rounded-md border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-foreground backdrop-blur-sm">
+            <p className="mt-6 inline-flex max-w-xl items-start gap-2 rounded-md border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-foreground backdrop-blur-sm">
               <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
               {profile.availability}
             </p>
 
-            <div className="no-print mt-10 flex flex-wrap items-center gap-3">
+            <div className="no-print mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={profile.cv.fileUrl}
                 download={profile.cv.fileName}
