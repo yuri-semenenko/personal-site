@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { ACTIVE_LOCALES, localePath } from "../../src/lib/locales";
+import { getContent } from "../../src/content";
 
 // Every anchored section on the landing page. The first test pins this list to
 // the DOM so it cannot drift from the sections that actually render.
@@ -16,6 +17,10 @@ const SECTION_IDS = [
   "education",
   "contact",
 ];
+
+// Anchors that are not sections: the `leadership` id is the old name of the cases section and must keep
+// landing on it. Every case article id is added per locale from content.
+const LEGACY_ANCHORS = [{ anchor: "leadership", headingId: "cases-heading" }];
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -41,7 +46,7 @@ async function trackHiddenReveals(page: Page) {
     new MutationObserver((mutations) => {
       for (const { target } of mutations) {
         if (target instanceof HTMLElement && target.dataset.reveal === "hidden") {
-          seen.add(target.querySelector("h2")?.id ?? "(other)");
+          seen.add(target.querySelector("h2,h3")?.id ?? "(other)");
         }
       }
     }).observe(document, { attributes: true, subtree: true, attributeFilter: ["data-reveal"] });
@@ -66,6 +71,13 @@ function hiddenInViewport(page: Page) {
 
 for (const locale of ACTIVE_LOCALES) {
   const path = localePath(locale);
+  const { cases, projects } = getContent(locale);
+  // Each case article is its own anchor target; its h3 title carries the heading id.
+  const ANCHORS = [
+    ...SECTION_IDS.map((id) => ({ anchor: id, headingId: `${id}-heading` })),
+    ...LEGACY_ANCHORS,
+    ...[...cases, ...projects].map((item) => ({ anchor: item.id, headingId: `${item.id}-title` })),
+  ];
 
   test.describe(`Reveal animations (${locale})`, () => {
     test("section list matches the rendered sections", async ({ page }) => {
@@ -183,19 +195,19 @@ for (const locale of ACTIVE_LOCALES) {
       test.describe(`direct anchor navigation (${viewport.name})`, () => {
         test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
-        for (const id of SECTION_IDS) {
-          test(`${path}#${id} shows its heading immediately and never hides it`, async ({ page }) => {
+        for (const { anchor, headingId } of ANCHORS) {
+          test(`${path}#${anchor} shows its heading immediately and never hides it`, async ({ page }) => {
             await trackHiddenReveals(page);
-            await page.goto(`${path}#${id}`, { waitUntil: "load" });
+            await page.goto(`${path}#${anchor}`, { waitUntil: "load" });
             await page.waitForTimeout(300);
 
             // Sampled while the browser is still scrolling to the anchor.
-            const heading = page.locator(`#${id}-heading`);
+            const heading = page.locator(`#${headingId}`);
             expect(await effectiveOpacity(heading)).toBe(1);
 
             await expect(heading).toBeInViewport({ timeout: 10_000 });
             expect(await effectiveOpacity(heading)).toBe(1);
-            expect(await hiddenRevealsSeen(page)).not.toContain(`${id}-heading`);
+            expect(await hiddenRevealsSeen(page)).not.toContain(headingId);
             expect(await hiddenInViewport(page)).toEqual([]);
           });
         }

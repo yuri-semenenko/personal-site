@@ -180,6 +180,61 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
     });
   });
 
+  describe("engineering cases", () => {
+    const allCases = [...content.cases, ...content.projects];
+
+    it("case and project ids are unique and follow case-<slug>", () => {
+      const ids = allCases.map((item) => item.id);
+
+      expect(new Set(ids).size, "duplicate case ids").toBe(ids.length);
+      for (const id of ids) expect(id, `case id "${id}"`).toMatch(/^case-[a-z0-9-]+$/);
+    });
+
+    it("every experience caseId points at an existing case", () => {
+      const caseIds = new Set(content.cases.map((item) => item.id));
+      const linked = content.experience.filter((item) => item.caseId !== undefined);
+
+      expect(linked.length).toBeGreaterThan(0);
+      for (const item of linked) {
+        expect(caseIds.has(item.caseId!), `experience "${item.company}" caseId "${item.caseId}"`).toBe(true);
+      }
+    });
+
+    it("every case and project has its required text slots and header fields", () => {
+      for (const item of allCases) {
+        for (const slot of ["context", "decision", "outcome"] as const) {
+          expect(item[slot].length, `${item.id} ${slot}`).toBeGreaterThan(0);
+          for (const line of item[slot]) expect(line.trim(), `${item.id} ${slot} line`).not.toBe("");
+        }
+        for (const field of ["title", "organization", "periodLabel", "summary"] as const) {
+          expect(item[field].trim(), `${item.id} ${field}`).not.toBe("");
+        }
+      }
+    });
+
+    it("diagrams, when present, have a caption and both columns", () => {
+      for (const { id, diagram } of allCases) {
+        if (!diagram) continue;
+        expect(diagram.caption.trim(), `${id} diagram caption`).not.toBe("");
+        expect(diagram.before.length, `${id} diagram before`).toBeGreaterThan(0);
+        expect(diagram.after.length, `${id} diagram after`).toBeGreaterThan(0);
+      }
+    });
+
+    it("evidence hrefs are https links or in-page anchors, and external ones are https", () => {
+      for (const { id, evidence } of allCases) {
+        for (const item of evidence) {
+          expect(item.label.trim(), `${id} evidence label`).not.toBe("");
+          if (!item.href) continue;
+          expect(/^(https:\/\/|#[a-z0-9-]+$)/.test(item.href), `${id} evidence "${item.label}" href`).toBe(true);
+          if (item.external) expect(item.href.startsWith("https://"), `${id} evidence "${item.label}"`).toBe(true);
+          if (item.ariaLabel)
+            expect(item.ariaLabel.startsWith(item.label), `${id} evidence "${item.label}"`).toBe(true);
+        }
+      }
+    });
+  });
+
   describe("typography", () => {
     it("no user-facing string uses a hyphen-minus numeric range (write 10–15, not 10-15)", () => {
       const offenders = userFacingStrings(content)
@@ -242,6 +297,23 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
     it("profile seo ogImage (when present) is https or local", () => {
       const { ogImage } = content.profile.seo;
       if (ogImage) expect(isHttps(ogImage) || isLocal(ogImage), "seo.ogImage").toBe(true);
+    });
+  });
+});
+
+describe("Content parity across locales", () => {
+  const en = getContent("en");
+
+  describe.each(ACTIVE_LOCALES.filter((locale) => locale !== "en"))("en and %s", (locale) => {
+    const other = getContent(locale);
+
+    it("have the same case ids in the same order", () => {
+      expect(other.cases.map((item) => item.id)).toEqual(en.cases.map((item) => item.id));
+      expect(other.projects.map((item) => item.id)).toEqual(en.projects.map((item) => item.id));
+    });
+
+    it("link the same experience entries to the same cases", () => {
+      expect(other.experience.map((item) => item.caseId)).toEqual(en.experience.map((item) => item.caseId));
     });
   });
 });
