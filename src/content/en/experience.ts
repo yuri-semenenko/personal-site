@@ -64,7 +64,7 @@ export const experience: ExperienceItemModel[] = [
     role: "Frontend Engineer",
     period: { start: "2019-01", label: "Jan 2019 – Sep 2023" },
     summary:
-      "Monterosa builds live audience engagement products for sports and media — interactive polls, predictions and live events at broadcast scale. Worked on the core real-time engagement platform with a legacy Ember.js codebase and an evolving design system. The team needed both modernisation (Ember → React) and a unified UI direction. Joined the team from Minsk in January 2019; relocated to Krakow in March 2022 and continued on the same team with the same scope and delivery cadence.",
+      "Monterosa builds live audience engagement products for sports and media — interactive polls, predictions and live events at broadcast scale. Worked on the core real-time engagement platform with a legacy Ember.js codebase and an evolving design system. The team needed both modernisation (Ember → React) and a unified UI direction. Joined the team from Minsk in January 2019; relocated to Kraków in March 2022 and continued on the same team with the same scope and delivery cadence.",
     responsibilities: [
       "Owned the design-system rewrite to the new visual language.",
       "Refactored the legacy Ember.js codebase for performance and maintainability.",
