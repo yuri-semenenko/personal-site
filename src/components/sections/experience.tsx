@@ -1,4 +1,3 @@
-import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StaggeredItem, StaggeredList } from "@/components/reveal";
 import { Section } from "@/components/section";
@@ -13,7 +12,7 @@ export function ExperienceSection({ items, ui }: Props) {
   return (
     <Section id="experience" eyebrow={ui.sections.experience.eyebrow} title={ui.sections.experience.title}>
       <StaggeredList as="ol" className="relative space-y-10 border-l border-border pl-8 sm:pl-10">
-        {items.map((item, index) => (
+        {items.map((item) => (
           <StaggeredItem as="li" key={`${item.company}-${item.period.start}`} className="relative">
             <span
               aria-hidden
@@ -28,42 +27,6 @@ export function ExperienceSection({ items, ui }: Props) {
             </div>
             <p className="mt-1 font-mono text-sm text-primary">{item.role}</p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
-
-            {item.achievements.length > 0 && (
-              <div className="mt-4">
-                <p className="font-mono text-xs uppercase tracking-wide text-foreground">{ui.labels.outcome}</p>
-                <ul className="mt-2 space-y-1.5">
-                  {item.achievements.map((achievement) => (
-                    <li key={achievement} className="flex items-start gap-2 text-sm text-foreground">
-                      <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                      {achievement}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {item.responsibilities.length > 0 && (
-              <details className="group mt-3" open={index === 0}>
-                <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md px-1.5 py-1 -ml-1.5 font-mono text-xs uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
-                  <ChevronRight
-                    aria-hidden
-                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90"
-                  />
-                  <span className="underline decoration-dotted underline-offset-4 decoration-muted-foreground/40 group-hover:decoration-foreground/60">
-                    {ui.labels.role}
-                  </span>
-                </summary>
-                <ul className="mt-2 space-y-1.5">
-                  {item.responsibilities.map((responsibility) => (
-                    <li key={responsibility} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/50" />
-                      {responsibility}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
 
             {item.technologies.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-1.5">

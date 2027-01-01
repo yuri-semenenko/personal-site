@@ -113,8 +113,6 @@ export interface ExperienceItemModel {
   role: string;
   period: PeriodModel;
   summary: string;
-  responsibilities: string[];
-  achievements: string[];
   technologies: string[];
   links?: LinkModel[];
   featured?: boolean;
