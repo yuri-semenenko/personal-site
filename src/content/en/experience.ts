@@ -40,7 +40,7 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Synder",
-    role: "Senior Front-end Engineer",
+    role: "Senior Frontend Engineer",
     period: { start: "2023-11", label: "Nov 2023 — Sep 2024" },
     summary:
       "Synder is a Y-Combinator-backed FinTech B2B SaaS automating accounting workflows for QuickBooks, Xero and payment-platform integrations. Senior FE role across four microfrontend products built on different React versions, with inconsistent component states and varying levels of implementation. The product needed both day-to-day delivery and longer-term consolidation of frontend standards.",
@@ -61,7 +61,7 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Monterosa",
-    role: "Front-end Engineer",
+    role: "Frontend Engineer",
     period: { start: "2019-01", label: "Jan 2019 — Sep 2023" },
     summary:
       "Monterosa builds live audience engagement products for sports and media — interactive polls, predictions and live events at broadcast scale. Worked on the core real-time engagement platform with a legacy Ember.js codebase and an evolving design system. The team needed both modernisation (Ember → React) and a unified UI direction. Joined the team from Minsk in January 2019; relocated to Krakow in March 2022 and continued on the same team with the same scope and delivery cadence.",
@@ -94,7 +94,7 @@ export const experience: ExperienceItemModel[] = [
   },
   {
     company: "Belitsoft",
-    role: "Front-end Developer",
+    role: "Frontend Developer",
     period: { start: "2014-08", label: "Aug 2014 — Dec 2018" },
     summary:
       "Long-term and short-term frontend work for CMS-based platforms and reusable component libraries — including the Bossrevolution and WebMD platforms and the Lundberg Design site.",
