@@ -72,6 +72,7 @@ src/
     utils.ts               # cn() and small helpers
     site.ts                # SITE_URL / SITE_HOST / sitemap lastModified
     locales.ts             # ACTIVE_LOCALES, localePath/localeUrl, hreflang + og:locale maps
+    expiry.ts              # isExpired(expires, now) — credential expiry check for build-time filtering
 tests/
   unit/                    # Vitest — content validators, use-active-section, print-handler
   e2e/                     # Playwright smoke + a11y (Chromium, headless)
@@ -112,6 +113,8 @@ Models live in `src/content/types.ts`. Notable ones:
 Status flags (`StatusKey`: `open-to-work`, `mentoring`, etc.) are catalog-driven — the profile lists which keys are enabled, `ui.statusLabels` provides per-locale labels, and `STATUS_VARIANTS` (`src/content/statuses.ts`) maps each key to its badge variant (presentation, locale-independent).
 
 `PeriodModel.end` is optional: omit it for ongoing roles (the human-readable span lives in `label`). Only past periods carry an `end`.
+
+Expired certifications are hidden at build time, not deleted from content. `certifications` entries keep their `expires` (`YYYY-MM`), and `page.tsx` filters them through `isExpired` (`src/lib/expiry.ts`) before passing them to the section. A credential stays valid through the end of its expiry month (UTC); an entry without `expires` never lapses; a malformed `expires` throws and fails the build. The page is static, so an expiry only takes effect on the next build — redeploy after the month rolls over.
 
 ## Color scheme
 
