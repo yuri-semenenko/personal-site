@@ -63,8 +63,9 @@ export const ui: UiModel = {
     primaryNav: "Primary",
     mobileNav: "Mobile",
     openMenu: "Open menu",
+    closeMenu: "Close menu",
     switchToLightTheme: "Switch to light theme",
     switchToDarkTheme: "Switch to dark theme",
-    viewCredential: "View {title} credential",
+    viewCredential: "View credential: {title}",
   },
 };

@@ -222,7 +222,7 @@ export function ViewModeToggle({ copy }: { copy: ViewModeCopy }) {
           aria-pressed={preference === mode}
           onClick={() => setPreference(mode)}
           className={cn(
-            "inline-flex h-7 w-7 items-center justify-center rounded-[calc(var(--radius-sm)*0.9)] transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex h-7 w-7 items-center justify-center rounded-[calc(var(--radius-sm)*0.9)] transition-colors hover:text-foreground",
             preference === mode && "bg-primary text-primary-foreground hover:text-primary-foreground",
           )}
         >

@@ -25,7 +25,7 @@ export function LocaleSwitcher({ locale, localeSwitcher }: Props) {
             href={localePath(target)}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(
-              "rounded-md px-2 py-1 font-mono text-xs uppercase tracking-wide transition-colors",
+              "inline-flex items-center justify-center rounded-md px-2 py-1 font-mono text-xs uppercase tracking-wide transition-colors max-lg:touch-target",
               isCurrent ? "text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >

@@ -10,18 +10,18 @@ Hosted on Vercel. Custom domain: `yuri-semenenko.dev`.
 
 ## Tech stack
 
-| Layer      | Choice                                                                               |
-| ---------- | ------------------------------------------------------------------------------------ |
-| Framework  | Next.js 16 (App Router, RSC, `src/` dir)                                             |
-| UI runtime | React 19                                                                             |
-| Language   | TypeScript (strict)                                                                  |
-| Styling    | Tailwind CSS v4 — CSS-first config (`@theme`, no `tailwind.config.js`)               |
-| Primitives | shadcn/ui + `@base-ui/react` (Radix successor) — restyled, not "shadcn-default" look |
-| Theme      | `next-themes` (system / light / dark, no FOUC)                                       |
-| Animation  | Motion (`motion/react`, ex-Framer Motion)                                            |
-| Icons      | `lucide-react` + hand-rolled SVGs in `src/components/icons/`                         |
-| Analytics  | `@vercel/analytics`, `@vercel/speed-insights`                                        |
-| Hosting    | Vercel                                                                               |
+| Layer      | Choice                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router, RSC, `src/` dir)                                                    |
+| UI runtime | React 19                                                                                    |
+| Language   | TypeScript (strict)                                                                         |
+| Styling    | Tailwind CSS v4 — CSS-first config (`@theme`, no `tailwind.config.js`)                      |
+| Primitives | shadcn/ui + `@base-ui/react` (Radix successor) — restyled, not "shadcn-default" look        |
+| Theme      | `next-themes` (system / light / dark, no FOUC)                                              |
+| Animation  | CSS keyframes for reveal and hero; Motion (`motion/react`) for nav indicator and scroll bar |
+| Icons      | `lucide-react` + hand-rolled SVGs in `src/components/icons/`                                |
+| Analytics  | `@vercel/analytics`, `@vercel/speed-insights`                                               |
+| Hosting    | Vercel                                                                                      |
 
 Browserslist drops legacy: `chrome ≥ 110`, `edge ≥ 110`, `firefox ≥ 115`, `safari ≥ 16`, `ios_saf ≥ 16`. No IE/legacy polyfills.
 
@@ -50,7 +50,7 @@ src/
     hero.tsx               # Hero block with avatar / headline / CTAs
     hero-code-card.tsx     # Decorative "code card" in hero
     section.tsx            # <Section> primitive — title + eyebrow + Reveal wrapper
-    reveal.tsx             # <Reveal>, <StaggeredList>, <StaggeredItem> — Motion wrappers
+    reveal.tsx             # <Reveal>, <StaggeredList>, <StaggeredItem> — plain markup + useReveal
     scroll-progress.tsx    # Top reading-progress bar
     theme-provider.tsx     # next-themes wrapper
     theme-toggle.tsx       # Light/dark switcher
@@ -68,6 +68,7 @@ src/
       index.ts (aggregator)
   hooks/
     use-active-section.ts  # IntersectionObserver — highlights nav for current section
+    use-reveal.ts          # Progressive scroll reveal (data-reveal state + one shared IntersectionObserver)
   lib/
     utils.ts               # cn() and small helpers
     site.ts                # SITE_URL / SITE_HOST / sitemap lastModified
@@ -126,7 +127,7 @@ CSS variables defined in `src/app/globals.css`, declared in **OKLCH** for percep
 | `--foreground`       | `0.14 0.005 240`                       | `0.96 0 0`                         | Body text                    |
 | `--card`             | `1 0 0`                                | `0.17 0.005 240`                   | Cards, callouts              |
 | `--muted`            | `0.96 0.005 240`                       | `0.22 0.005 240`                   | Subtle panels                |
-| `--muted-foreground` | `0.4 0.005 240`                        | `0.65 0.005 240`                   | Secondary text               |
+| `--muted-foreground` | `0.4 0.005 240`                        | `0.72 0.005 240`                   | Secondary text               |
 | `--border`           | `0.9 0.005 240`                        | `1 0 0 / 10%`                      | Hairlines                    |
 | `--primary`          | `0.5 0.18 245` (blue)                  | `0.68 0.16 245` (lifted blue)      | CTAs, accents, ring          |
 | `--highlight`        | `0.5 0.22 340` (magenta)               | `0.65 0.21 340`                    | Secondary accent (chart-2)   |
@@ -136,6 +137,8 @@ CSS variables defined in `src/app/globals.css`, declared in **OKLCH** for percep
 **Dark mode is the default** (`next-themes` with `defaultTheme="system"`, but design tuned for dark first).
 
 Light-theme accents (`--primary`, `--highlight`, `--muted-foreground`) sit at lower lightness than the original shadcn palette so `text-primary` / `bg-primary` clear the WCAG 2.1 AA 4.5:1 threshold on `--background`. Re-tune in OKLCH if these tokens move — keep the axe a11y suite green.
+
+Dark `--muted-foreground` is L 0.72, not the shadcn 0.65, because the hero's blurred primary/highlight blobs sit behind secondary text on mobile: 0.65 measured 3.8 to 4.2:1 on the blob pixels, 0.72 measures 4.99:1 at worst (8.1:1 on `--background`). axe cannot judge text over gradients (it reports "incomplete"), so `tests/e2e/hero-contrast.spec.ts` samples the rendered pixels instead. Secondary text must use the solid tokens: no `text-*/NN` alpha and no `opacity-*` on text, since alpha text is blended with whatever sits behind it.
 
 Section striping: every even `<section>` inside `<main>` gets `color-mix(in oklch, var(--foreground) 4%, var(--background))` — a 4% tint, theme-aware via OKLCH mixing. See `globals.css` `@layer components`.
 
@@ -170,11 +173,14 @@ Page chrome (`Header`, `Footer`, `Hero`, `ScrollProgress`, `MobileMenu`, `ThemeT
 
 ## Animations
 
-- **Library:** `motion/react` (formerly Framer Motion). Used because `Reveal` / `StaggeredList` benefit from `AnimatePresence`-style orchestration; Motion One was deemed insufficient for the stagger pattern.
-- **Default motion:** `<Reveal>` — opacity 0→1 + 28px translateY, `whileInView` triggers once at viewport margin `-120px`, ease `cubic-bezier(0.22, 1, 0.36, 1)`, 700ms.
-- **Scroll progress bar** — top fixed bar bound to `useScroll().scrollYProgress`.
-- **`prefers-reduced-motion: reduce`** — global CSS in `globals.css` collapses all animation/transition durations to 0.01ms and disables smooth scroll.
-- **Print** — `print-handler.tsx` registers `beforeprint`/`afterprint` and sets `data-printing` on `<html>`. `print.css` then force-overrides Motion's inline WAAPI styles (CSS `@media print` alone can't reach WAAPI). This is the only reason for a separate `print.css`. Page-break wrapping (heading + first content kept together) targets the `[data-print-section]` marker set by `<Section>`, not a structural selector, so hand-rolled sections like the hero are left alone.
+- **Scroll reveal is CSS, not Motion.** `<Reveal>` / `<StaggeredItem>` render plain, fully visible markup on the server. `useReveal` (`src/hooks/use-reveal.ts`) runs after hydration and, once the page has loaded and settled (`load` plus two frames), marks only elements that sit **entirely below the viewport** with `data-reveal="hidden"` (opacity 0, 24px translate, see `globals.css`). One shared `IntersectionObserver` flips them to `data-reveal="shown"` once, which plays the `reveal-in` keyframes (650ms, `cubic-bezier(0.22, 1, 0.36, 1)`).
+- **Never hide content.** The contract that follows from that: the server HTML has no hidden state; no-JS and `prefers-reduced-motion: reduce` visitors never get one; anything at or above the viewport at mount is left alone; and a pending `#hash` jump counts, so `/#skills` or `/ru#experience` never hides the target or the viewport after it (the browser applies the jump after `load`, smoothly under `scroll-behavior: smooth`). The observer has no negative `rootMargin`: content at the very end of the page can never scroll higher than the viewport bottom, so an inset band there would strand it hidden.
+- **Stagger** is applied at reveal time: items that reveal in the same observer batch get `animation-delay` offsets in DOM order (`<StaggeredList stagger>` seconds, default 0.09); items revealed separately get none. `<Reveal delay>` is a plain extra delay.
+- **Horizontal view mode** needs no special casing: the observer clips to each panel's `overflow-y-auto` box, and mode switches remount the reveals.
+- **Hero code card** lines animate with the `code-line-in` keyframes and a per-line `--code-line` index (`animation-fill-mode: both`), so the card is complete before hydration and without JS.
+- **Motion (`motion/react`)** remains only for the header nav indicator (`layoutId`), the scroll-progress spring and the hero's `useReducedMotion`. No Motion import is left in the reveal path or the hero card.
+- **`prefers-reduced-motion: reduce`** — `globals.css` collapses animation/transition durations, disables smooth scroll, and forces `[data-reveal]` and `.code-line` to their final state with `!important`. Animations must be gated by it, no exceptions.
+- **Print** — `print-handler.tsx` registers `beforeprint`/`afterprint`, sets `data-printing` on `<html>` and finishes any running animation or transition (a running CSS transition would otherwise beat `!important`). `print.css` then forces `opacity: 1; transform: none; animation: none` on everything, which also covers `[data-reveal="hidden"]`. This is the only reason for a separate `print.css`. Page-break wrapping (heading + first content kept together) targets the `[data-print-section]` marker set by `<Section>`, not a structural selector, so hand-rolled sections like the hero are left alone.
 
 ## SEO & metadata
 
@@ -193,11 +199,13 @@ Security headers configured in `next.config.ts`: `Content-Security-Policy` (incl
 
 ## Accessibility
 
-- Semantic landmarks: `<header>`, `<main>`, `<footer>`, each section uses `<section aria-labelledby>`.
+- Semantic landmarks: `<header>`, `<main>`, `<footer>`, each section uses `<section aria-labelledby>`. One `h1` (hero), one `h2` per section, `h3` inside; no skipped levels.
 - Skip-to-content not implemented (single page, header is sticky).
-- All interactive elements keyboard-reachable; focus ring uses `outline-ring/50` (defined in `@layer base`).
+- **Focus:** one global `:focus-visible` rule in `@layer base` draws a 2px solid `--ring` outline with a 2px offset on every interactive element. Utilities beat the base layer, so a per-element `focus-visible:outline-none` silently removes it: only add one next to an equivalent offset ring (`ring-2 ring-ring ring-offset-2 ring-offset-background`). A ring without an offset disappears on a `bg-primary` control (same colour), which is why the view mode toggles use the global rule. `tests/e2e/keyboard-focus.spec.ts` tabs through the page in both locales and themes and asserts every stop has an indicator.
+- **Touch targets:** below `lg`, the locale links, theme toggle, mobile menu trigger and links, menu close button and footer icons are at least 44x44 CSS px (`touch-target` utility in `globals.css`, applied with `max-lg:`), with the compact sizes kept on desktop. At 390px this needs a 4.5px header gap (`gap-1`) and tight logo tracking; at 360px the logo wraps onto two lines. Covered by `tests/e2e/touch-targets.spec.ts`.
+- **Names:** icon-only controls have an accessible name from content (`aria-label` or a `sr-only` span). The theme toggle's name is CSS-driven (two `sr-only` spans toggled with `dark:`), not derived from `resolvedTheme`, which is undefined on the server and would freeze the wrong label into the static HTML. A link's accessible name must contain its visible text (WCAG 2.5.3): contact and teaching links take their name from their visible text, and `ariaLabel` strings in content must start with the visible label.
 - Underlined inline links (testimonials, contact) — explicit affordance, not color-only (WCAG 1.4.1).
-- Contrast tuned in OKLCH against AA at 18px base — re-check with a tool, not memory.
+- Contrast is checked by axe (EN and RU, both themes, desktop and mobile, collapsed `<details>` opened, plus the open mobile menu in both themes) and by the hero pixel check described under Color scheme. Re-check with a tool, not memory.
 
 ## Performance
 
@@ -253,7 +261,8 @@ Pragmatic, narrow surface. Tests target real risk areas, not coverage %.
   - `use-active-section.test.tsx` — covers the `IntersectionObserver` hook with a fake observer: initial state, multi-entry resolution (highest ratio wins), missing DOM nodes, cleanup on unmount, observer init params (rootMargin / threshold).
   - `print-handler.test.tsx` — covers the beforeprint/afterprint state machine: `data-printing` toggling, `<details>` open/restore, atomic break wrap and unwrap, WAAPI `finish()` invocation, listener cleanup. `document.getAnimations` stubbed since happy-dom doesn't ship it.
 - **Playwright smoke (`tests/e2e/smoke.spec.ts`)** — Chromium-only, headless. Covers page landmarks, anchor destinations, navigation at the desktop breakpoint in both modes, theme switching, locale-specific CV downloads from the header, hero, and mobile menu, and permanent redirects for previous CV URLs.
-- **Playwright A11y (`tests/e2e/a11y.spec.ts`)** — `@axe-core/playwright` scans against WCAG 2.0/2.1 A & AA tags on the main page in both themes plus the mobile menu open state. Theme is forced via `localStorage` `addInitScript` before navigation; the mobile-menu test waits for the Sheet's opacity transition to settle (Base UI animates `opacity 0→1`, scanning mid-transition reads partially-transparent pixels and trips contrast).
+- **Playwright A11y (`tests/e2e/a11y.spec.ts`)** — `@axe-core/playwright` scans against WCAG 2.0/2.1 A & AA tags for EN and RU, both themes, at desktop (1440x900) and mobile (390x844) with collapsed `<details>` opened, plus the mobile menu open in both themes. Theme is forced via `localStorage` `addInitScript` before navigation; scans run under reduced motion so nothing is mid-animation, and the mobile-menu test waits for the Sheet's opacity transition to settle (Base UI animates `opacity 0→1`, scanning mid-transition reads partially-transparent pixels and trips contrast).
+- **Playwright behaviour specs** — `reveal.spec.ts` (no hidden state in server HTML or without JS or under reduced motion; every section id reachable by direct anchor on desktop and mobile, EN and RU; mid-page reload; horizontal view mode; print), `keyboard-focus.spec.ts`, `touch-targets.spec.ts`, and `hero-contrast.spec.ts` (pixel-sampled contrast of hero text). The theme toggle name and its flip on click live in `smoke.spec.ts`. `tests/unit/reveal.test.tsx` covers the hook with a fake observer.
 - **CI** — separate jobs: `unit` (Vitest, ~30s), `e2e` (Playwright + browser caching, ~1min), `lighthouse` (post-merge only). Reports archived as GitHub artifacts.
 - **Not tested** — pure presentation components (display from typed props), Tailwind classes, snapshot of RSC output. RTL tests for `(props) => <jsx>` would be noise, not signal.
 

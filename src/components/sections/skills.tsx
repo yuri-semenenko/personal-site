@@ -71,7 +71,7 @@ export function SkillsSection({ groups, ui }: Props) {
                 {group.items.map((skill) => (
                   <li
                     key={skill.name}
-                    className="rounded-md border border-border/60 bg-card/40 px-2.5 py-1 font-mono text-xs text-muted-foreground/70"
+                    className="rounded-md border border-border/60 bg-card/40 px-2.5 py-1 font-mono text-xs text-muted-foreground"
                   >
                     {skill.name}
                   </li>
