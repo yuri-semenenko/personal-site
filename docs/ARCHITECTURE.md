@@ -45,11 +45,12 @@ src/
     ui/                    # shadcn primitives (button, sheet) — locally owned, restyled
     icons/                 # Inline SVG icon components
     sections/              # One file per section on the landing page
+    case-study.tsx         # <CaseStudy> — one engineering case as an <article> (shared by Cases and Projects)
     header.tsx             # Sticky nav, active-section highlight, mobile menu trigger
     footer.tsx
     hero.tsx               # Hero block with avatar / headline / CTAs
     hero-code-card.tsx     # Decorative "code card" in hero
-    section.tsx            # <Section> primitive — title + eyebrow + Reveal wrapper
+    section.tsx            # <Section> primitive — title + eyebrow + Reveal wrapper (+ optional alias anchor)
     reveal.tsx             # <Reveal>, <StaggeredList>, <StaggeredItem> — plain markup + useReveal
     scroll-progress.tsx    # Top reading-progress bar
     theme-provider.tsx     # next-themes wrapper
@@ -62,7 +63,7 @@ src/
     statuses.ts            # StatusKey → badge variant (presentation only; labels live in ui.ts)
     index.ts               # getContent(locale) loader
     en/                    # English content — one module per domain concept
-      profile.ts, contacts.ts, navigation.ts, experience.ts, leadership.ts,
+      profile.ts, contacts.ts, navigation.ts, experience.ts, cases.ts,
       principles.ts, teaching.ts, mentoring.ts, testimonials.ts, skills.ts,
       certifications.ts, education.ts, projects.ts, ui.ts (chrome copy),
       index.ts (aggregator)
@@ -109,9 +110,19 @@ export function getContent(locale: Locale = "en"): LocaleContent;
 Until a locale's translation lands, it aliases to `enContent` in `contentByLocale` and stays out of `ACTIVE_LOCALES` (so it isn't routed or advertised). Shipping a locale = add `src/content/{locale}/` modules, point `contentByLocale` at them, append to `ACTIVE_LOCALES`. No i18n library — typed TS modules only; `next-intl` can be added later if date/number formatting is ever needed.
 
 Models live in `src/content/types.ts`. Notable ones:
-`ProfileModel`, `ExperienceItemModel`, `LeadershipStoryModel` (C/R/O: context-action-outcome), `TestimonialModel`, `SkillGroupModel`, `CertificationModel`, `MentoringModel`, `PrincipleModel`, `ContactsModel`, `NavigationModel`, `UiModel` (section headings, micro-labels, status labels, a11y strings — the "chrome copy" that isn't domain content).
+`ProfileModel`, `ExperienceItemModel`, `EngineeringCaseModel`, `TestimonialModel`, `SkillGroupModel`, `CertificationModel`, `MentoringModel`, `PrincipleModel`, `ContactsModel`, `NavigationModel`, `UiModel` (section headings, micro-labels, status labels, a11y strings — the "chrome copy" that isn't domain content).
 
 Status flags (`StatusKey`: `open-to-work`, `mentoring`, etc.) are catalog-driven — the profile lists which keys are enabled, `ui.statusLabels` provides per-locale labels, and `STATUS_VARIANTS` (`src/content/statuses.ts`) maps each key to its badge variant (presentation, locale-independent).
+
+### Engineering cases, projects and experience
+
+`cases` (the employer cases: StoneX, Synder, Monterosa) and `projects` (currently the AI Engineering Workspace) are both `EngineeringCaseModel[]`, so one component, `CaseStudy`, renders both. A case has a header (`organization`, `periodLabel`, `title`, one-sentence `summary`), an optional before/after `diagram`, four prose slots (`context`, `options`, `decision`, `outcome`, each a list of short statements) and `evidence` (artifacts, linked where an `href` exists). An empty slot array renders nothing, so the content file carries a `// TODO(owner): <question>` instead of filler. There is no status field: `periodLabel` already says whether a case is ongoing, and a badge would claim more than the evidence supports.
+
+- **Ids are URL contract.** Each case has a stable `id` of the form `case-<slug>` that becomes the `<article id>`. Direct links like `/#case-stonex` must keep working; unit tests pin the format and uniqueness per locale and the same id list and order across locales.
+- **Experience is a chronology.** `ExperienceItemModel` carries `company`, `role`, `period`, a 2 to 3 sentence `summary` and `technologies`. Responsibilities and achievements are gone; those facts live in the cases. An optional `caseId` points at a case in `cases` and renders a "read the case" link (`ui.labels.readCase`, accessible name `ui.a11y.readCase` with the case title) to `#<caseId>`; a unit test checks every `caseId` resolves.
+- **Diagram.** `CaseDiagramModel` is text, not an image: an HTML `<figure>` with two `<ul>` columns labelled by `ui.labels.before` / `ui.labels.after`, a decorative `aria-hidden` SVG arrow (right on `lg`, down below it) and the `caption` as `<figcaption>`.
+- **Evidence** items with an `href` render as links: `https://` URLs with `external: true` open in a new tab, `#anchor` values are in-page links. The recommendation evidence items currently point at the whole `#testimonials` section until testimonials get individual ids.
+- **Legacy anchor.** The Leadership section was replaced by Engineering Cases (`#cases`). `<Section aliasId="leadership">` keeps an empty `id="leadership"` element at the top of the cases section, so old `/#leadership` links land on it. It is not in navigation and not a `data-print-section`.
 
 `PeriodModel.end` is optional: omit it for ongoing roles (the human-readable span lives in `label`). Only past periods carry an `end`.
 
@@ -199,7 +210,7 @@ Security headers configured in `next.config.ts`: `Content-Security-Policy` (incl
 
 ## Accessibility
 
-- Semantic landmarks: `<header>`, `<main>`, `<footer>`, each section uses `<section aria-labelledby>`. One `h1` (hero), one `h2` per section, `h3` inside; no skipped levels.
+- Semantic landmarks: `<header>`, `<main>`, `<footer>`, each section uses `<section aria-labelledby>`. One `h1` (hero), one `h2` per section, `h3` inside (experience company, case title); no skipped levels. Case slots are `h4` under the case `h3`, and each case `<article>` is named by its title through `aria-labelledby`.
 - Skip-to-content not implemented (single page, header is sticky).
 - **Focus:** one global `:focus-visible` rule in `@layer base` draws a 2px solid `--ring` outline with a 2px offset on every interactive element. Utilities beat the base layer, so a per-element `focus-visible:outline-none` silently removes it: only add one next to an equivalent offset ring (`ring-2 ring-ring ring-offset-2 ring-offset-background`). A ring without an offset disappears on a `bg-primary` control (same colour), which is why the view mode toggles use the global rule. `tests/e2e/keyboard-focus.spec.ts` tabs through the page in both locales and themes and asserts every stop has an indicator.
 - **Touch targets:** below `lg`, the locale links, theme toggle, mobile menu trigger and links, menu close button and footer icons are at least 44x44 CSS px (`touch-target` utility in `globals.css`, applied with `max-lg:`), with the compact sizes kept on desktop. At 390px this needs a 4.5px header gap (`gap-1`) and tight logo tracking; at 360px the logo wraps onto two lines. Covered by `tests/e2e/touch-targets.spec.ts`.
@@ -257,12 +268,13 @@ Vercel:
 Pragmatic, narrow surface. Tests target real risk areas, not coverage %.
 
 - **Vitest unit (`tests/unit/`)** — happy-dom env, `@/*` alias. Three suites:
-  - `content.test.ts` — invariants on typed content: nav `href` ↔ `sectionId` consistency, contact URL schemes, status keys have labels (`ui.statusLabels`) and variants (`STATUS_VARIANTS`), ui strings are non-empty, profile CV file exists on disk, testimonials use HTTPS. Catches molecular bugs that strict TS can't (e.g. valid-but-wrong values).
+  - `content.test.ts` — invariants on typed content: nav `href` ↔ `sectionId` consistency, contact URL schemes, status keys have labels (`ui.statusLabels`) and variants (`STATUS_VARIANTS`), ui strings are non-empty, profile CV file exists on disk, testimonials use HTTPS, engineering cases (unique `case-<slug>` ids, `caseId` resolution, required slots, evidence hrefs) and id parity between locales. Catches molecular bugs that strict TS can't (e.g. valid-but-wrong values).
+  - `case-study.test.tsx` — renders `CaseStudy` with synthetic data: article/heading structure, empty slots skipped, diagram as a labelled figure with a decorative arrow, evidence links with and without `href`.
   - `use-active-section.test.tsx` — covers the `IntersectionObserver` hook with a fake observer: initial state, multi-entry resolution (highest ratio wins), missing DOM nodes, cleanup on unmount, observer init params (rootMargin / threshold).
   - `print-handler.test.tsx` — covers the beforeprint/afterprint state machine: `data-printing` toggling, `<details>` open/restore, atomic break wrap and unwrap, WAAPI `finish()` invocation, listener cleanup. `document.getAnimations` stubbed since happy-dom doesn't ship it.
 - **Playwright smoke (`tests/e2e/smoke.spec.ts`)** — Chromium-only, headless. Covers page landmarks, anchor destinations, navigation at the desktop breakpoint in both modes, theme switching, locale-specific CV downloads from the header, hero, and mobile menu, and permanent redirects for previous CV URLs.
 - **Playwright A11y (`tests/e2e/a11y.spec.ts`)** — `@axe-core/playwright` scans against WCAG 2.0/2.1 A & AA tags for EN and RU, both themes, at desktop (1440x900) and mobile (390x844) with collapsed `<details>` opened, plus the mobile menu open in both themes. Theme is forced via `localStorage` `addInitScript` before navigation; scans run under reduced motion so nothing is mid-animation, and the mobile-menu test waits for the Sheet's opacity transition to settle (Base UI animates `opacity 0→1`, scanning mid-transition reads partially-transparent pixels and trips contrast).
-- **Playwright behaviour specs** — `reveal.spec.ts` (no hidden state in server HTML or without JS or under reduced motion; every section id reachable by direct anchor on desktop and mobile, EN and RU; mid-page reload; horizontal view mode; print), `keyboard-focus.spec.ts`, `touch-targets.spec.ts`, and `hero-contrast.spec.ts` (pixel-sampled contrast of hero text). The theme toggle name and its flip on click live in `smoke.spec.ts`. `tests/unit/reveal.test.tsx` covers the hook with a fake observer.
+- **Playwright behaviour specs** — `cases.spec.ts` (case articles and their structure, evidence and read-case links resolve, a scoped axe scan of cases and projects in both themes and viewports), `reveal.spec.ts` (no hidden state in server HTML or without JS or under reduced motion; every section id, every `case-*` id and the legacy `#leadership` anchor reachable by direct link on desktop and mobile, EN and RU; mid-page reload; horizontal view mode; print), `keyboard-focus.spec.ts`, `touch-targets.spec.ts`, and `hero-contrast.spec.ts` (pixel-sampled contrast of hero text). The theme toggle name and its flip on click live in `smoke.spec.ts`. `tests/unit/reveal.test.tsx` covers the hook with a fake observer.
 - **CI** — separate jobs: `unit` (Vitest, ~30s), `e2e` (Playwright + browser caching, ~1min), `lighthouse` (post-merge only). Reports archived as GitHub artifacts.
 - **Not tested** — pure presentation components (display from typed props), Tailwind classes, snapshot of RSC output. RTL tests for `(props) => <jsx>` would be noise, not signal.
 
@@ -337,6 +349,6 @@ When the direct parent (`next`, `@lhci/cli`) releases a version that already inc
 - **No hardcoded copy in components.** All strings come from `src/content/` — including section headings, micro-labels, and aria labels (`ui` module). The CV PDF filename is the only allowed inline fallback.
 - **shadcn primitives are seeds, not styles.** Override aggressively via CSS variables — the site must not look like a default shadcn template.
 - **Components never know the locale.** They receive content as props from `page.tsx`; only the `[locale]` routes, `src/lib/locales.ts`, and `getContent(locale)` deal with locale plumbing.
-- **Section anchors are part of the URL contract.** Don't rename `#about`, `#experience`, etc. without updating `navigation.ts`.
+- **Section anchors are part of the URL contract.** Don't rename `#about`, `#experience`, etc. without updating `navigation.ts`. When a section is renamed, keep the old id alive with `<Section aliasId>` (see `#leadership` under Content model) and case ids (`case-<slug>`) stay stable.
 - **Animations gated by reduced-motion preference.** No exceptions.
 - **Run `npm run format` before committing.** Hooks don't enforce it yet.
