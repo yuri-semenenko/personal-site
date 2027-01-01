@@ -64,7 +64,7 @@ export default async function Home({ params }: Props) {
         <ViewModeMain>
           <Hero profile={profile} statuses={activeStatuses} emailContact={emailContact} />
           <AboutSection profile={profile} ui={ui} />
-          <ExperienceSection items={experience} ui={ui} />
+          <ExperienceSection items={experience} cases={cases} ui={ui} />
           <CasesSection items={cases} ui={ui} />
           <ProjectsSection items={projects} ui={ui} />
           <PrinciplesSection items={principles} ui={ui} />
