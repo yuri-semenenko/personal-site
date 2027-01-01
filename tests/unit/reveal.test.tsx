@@ -165,6 +165,19 @@ describe("Reveal", () => {
     expect(getByTestId("past-target-viewport").dataset.reveal).toBe("hidden");
   });
 
+  it("treats a malformed #hash as no anchor target instead of throwing", () => {
+    window.history.replaceState(null, "", "/#100%");
+    expect(() => decodeURIComponent(window.location.hash.slice(1))).toThrow(URIError);
+
+    const { getByTestId } = render(
+      <Reveal data-testid="below" data-top={VIEWPORT_HEIGHT + 400}>
+        below
+      </Reveal>,
+    );
+
+    expect(getByTestId("below").dataset.reveal).toBe("hidden");
+  });
+
   it("does not leave content hidden when unmounted", () => {
     const { getByTestId, unmount } = render(
       <Reveal data-testid="below" data-top={VIEWPORT_HEIGHT + 400}>

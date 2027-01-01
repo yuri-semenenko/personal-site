@@ -68,6 +68,15 @@ function whenSettled(callback: () => void) {
   };
 }
 
+/** The decoded `#hash` id, or "" when there is none or the fragment is malformed (`/#100%`). */
+function anchorId() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Distance the page still has to scroll to bring the `#hash` target into view.
  * An anchor jump is applied by the browser after `load` (and smoothly, under
@@ -76,7 +85,7 @@ function whenSettled(callback: () => void) {
  * visible: the content the visitor asked for must never be hidden.
  */
 function pendingAnchorDistance() {
-  const id = decodeURIComponent(window.location.hash.slice(1));
+  const id = anchorId();
   const target = id ? document.getElementById(id) : null;
   return target ? Math.max(0, target.getBoundingClientRect().top) : 0;
 }

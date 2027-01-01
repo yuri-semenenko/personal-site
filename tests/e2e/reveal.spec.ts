@@ -201,5 +201,19 @@ for (const locale of ACTIVE_LOCALES) {
         }
       });
     }
+
+    test("a malformed #fragment is no anchor target: no errors, and content still reveals", async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.goto(`${path}#100%`, { waitUntil: "load" });
+      await expect.poll(() => page.locator('[data-reveal="hidden"]').count()).toBeGreaterThan(0);
+      expect(await hiddenInViewport(page)).toEqual([]);
+
+      const contact = page.locator("#contact-heading");
+      await contact.scrollIntoViewIfNeeded();
+      await expect.poll(() => effectiveOpacity(contact)).toBe(1);
+      expect(errors).toEqual([]);
+    });
   });
 }
