@@ -68,14 +68,14 @@ export const experience: ExperienceItemModel[] = [
     responsibilities: [
       "Owned the design-system rewrite to the new visual language.",
       "Refactored the legacy Ember.js codebase for performance and maintainability.",
-      "Built and integrated React.js modules during progressive migration.",
+      "Built and integrated React modules during progressive migration.",
       "Wrote unit tests for new React modules and conducted code reviews.",
-      "Worked across Ember.js, React.js, TypeScript, SCSS, Handlebars, CoffeeScript and Zustand on the same product.",
+      "Worked across Ember.js, React, TypeScript, SCSS, Handlebars, CoffeeScript and Zustand on the same product.",
     ],
     achievements: [
       "Fully rewrote the design system to the new visual language; improved component file structure and accelerated project build.",
       "Delivered 20% performance gain on the legacy Ember.js codebase through targeted optimisation and refactoring.",
-      "Achieved 80-85%+ unit test coverage on the new React.js modules.",
+      "Achieved 80-85%+ unit test coverage on the new React modules.",
       "4+ year tenure on the same team — endorsed by the CTO and Engineering Lead as a high-trust contributor.",
     ],
     technologies: [

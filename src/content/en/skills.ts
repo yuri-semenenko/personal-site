@@ -5,7 +5,7 @@ export const skills: SkillGroupModel[] = [
     title: "Core Expertise",
     emphasis: "core",
     items: [
-      { name: "React.js", featured: true },
+      { name: "React", featured: true },
       { name: "Next.js", featured: true },
       { name: "TypeScript", featured: true },
       { name: "Tailwind CSS", featured: true },
@@ -62,7 +62,7 @@ export const skills: SkillGroupModel[] = [
       { name: "PostCSS" },
       { name: "Vite" },
       { name: "Parcel" },
-      { name: "EsBuild" },
+      { name: "esbuild" },
       { name: "MongoDB" },
     ],
   },
