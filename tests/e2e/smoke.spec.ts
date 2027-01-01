@@ -147,6 +147,9 @@ for (const locale of ACTIVE_LOCALES) {
         const cvLink = dialog.getByRole("link", { name: profile.cv.label });
         await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
         await expect(cvLink).toHaveAttribute("download", profile.cv.fileName);
+
+        await dialog.getByRole("button", { name: ui.a11y.closeMenu }).click();
+        await expect(dialog).toBeHidden();
       } finally {
         await context.close();
       }

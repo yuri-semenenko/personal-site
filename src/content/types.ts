@@ -282,6 +282,7 @@ export interface UiModel {
     primaryNav: string;
     mobileNav: string;
     openMenu: string;
+    closeMenu: string;
     switchToLightTheme: string;
     switchToDarkTheme: string;
     /** Template; `{title}` is replaced with the credential title. */

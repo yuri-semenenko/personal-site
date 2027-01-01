@@ -11,7 +11,7 @@ const DESKTOP_MEDIA_QUERY = `(min-width: ${TAILWIND_LG_BREAKPOINT})`;
 
 type Props = {
   navigation: NavigationModel;
-  a11y: Pick<UiModel["a11y"], "openMenu" | "mobileNav">;
+  a11y: Pick<UiModel["a11y"], "openMenu" | "closeMenu" | "mobileNav">;
   className?: string;
 };
 
@@ -50,7 +50,7 @@ export function MobileMenu({ navigation, a11y, className }: Props) {
       >
         <Menu className="h-4 w-4" />
       </SheetTrigger>
-      <SheetContent side="right" className="w-72 border-l-border bg-card">
+      <SheetContent side="right" className="w-72 border-l-border bg-card" closeLabel={a11y.closeMenu}>
         <SheetHeader>
           <SheetTitle className="font-mono">{navigation.logo}</SheetTitle>
         </SheetHeader>
