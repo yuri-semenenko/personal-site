@@ -76,7 +76,9 @@ export interface NavigationItemModel {
 
 export interface NavigationModel {
   logo: string;
+  /** Primary navigation: the desktop vertical nav and the mobile menu. */
   items: NavigationItemModel[];
+  /** Complete ordered list of every section, in page order. Used instead of `items` in horizontal view mode, where each section is its own panel. */
   horizontalItems?: NavigationItemModel[];
   actions: Array<LinkModel & { fileName: string }>;
 }

@@ -6,6 +6,7 @@ for (const locale of ACTIVE_LOCALES) {
   const path = localePath(locale);
   const { profile, navigation, ui } = getContent(locale);
   const experienceItem = navigation.items.find((item) => item.sectionId === "experience");
+  const contactItem = navigation.items.find((item) => item.sectionId === "contact");
   const firstNavItem = navigation.items[0];
   const lastNavItem = navigation.items[navigation.items.length - 1];
 
@@ -35,29 +36,71 @@ for (const locale of ACTIVE_LOCALES) {
       await expect(page.locator("#experience-heading")).toBeInViewport();
     });
 
-    test("desktop navigation fits and links to rendered sections in both modes", async ({ page }) => {
-      await page.setViewportSize({ width: 1024, height: 768 });
+    test("primary navigation lists exactly the primary items", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(path);
 
       const links = page.getByRole("navigation", { name: ui.a11y.primaryNav }).getByRole("link");
-      const checkLinks = async (count: number) => {
-        await expect(links).toHaveCount(count);
-        const invalidLinks = await links.evaluateAll((elements) =>
-          elements.flatMap((link) => {
-            const href = link.getAttribute("href") ?? "";
-            const { left, right } = link.getBoundingClientRect();
-            const hasSection = href.startsWith("#") && Boolean(document.getElementById(href.slice(1)));
-            return hasSection && left >= 0 && right <= window.innerWidth ? [] : [href];
-          }),
-        );
-        expect(invalidLinks, "anchors without a section or extending past the viewport").toEqual([]);
-      };
+      await expect(links).toHaveText(navigation.items.map((item) => item.label));
+      await expect(links).toHaveCount(6);
+    });
 
-      await checkLinks(navigation.items.length);
+    for (const width of [1024, 1280, 1440]) {
+      test(`desktop navigation fits and links to rendered sections in both modes at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 768 });
+        await page.goto(path);
 
+        const links = page.getByRole("navigation", { name: ui.a11y.primaryNav }).getByRole("link");
+        const checkLinks = async (count: number) => {
+          await expect(links).toHaveCount(count);
+          const invalidLinks = await links.evaluateAll((elements) =>
+            elements.flatMap((link, index) => {
+              const href = link.getAttribute("href") ?? "";
+              const { left, right } = link.getBoundingClientRect();
+              const previousRight = index > 0 ? elements[index - 1]!.getBoundingClientRect().right : -Infinity;
+              const hasSection = href.startsWith("#") && Boolean(document.getElementById(href.slice(1)));
+              const fits = left >= 0 && right <= window.innerWidth && left >= previousRight;
+              return hasSection && fits ? [] : [href];
+            }),
+          );
+          expect(invalidLinks, "anchors without a section, past the viewport or overlapping the previous link").toEqual(
+            [],
+          );
+        };
+
+        await checkLinks(navigation.items.length);
+
+        await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+        await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+        await checkLinks(navigation.horizontalItems!.length);
+      });
+    }
+
+    test("horizontal mode lists every section in page order and highlights the visible panel", async ({ page }) => {
+      const horizontalItems = navigation.horizontalItems!;
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(path);
       await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
       await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
-      await checkLinks(navigation.items.length + (navigation.horizontalItems?.length ?? 0));
+
+      const primaryNav = page.getByRole("navigation", { name: ui.a11y.primaryNav });
+      await expect(primaryNav.getByRole("link")).toHaveText(horizontalItems.map((item) => item.label));
+
+      const panelOffsets = await page.evaluate(
+        (ids) =>
+          ids.map((id) => document.getElementById(id)?.closest<HTMLElement>("[data-view-mode-panel]")?.offsetLeft),
+        horizontalItems.flatMap((item) => item.sectionId ?? []),
+      );
+      expect(panelOffsets.every((offset) => typeof offset === "number")).toBe(true);
+      expect(panelOffsets).toEqual([...panelOffsets].sort((a, b) => a! - b!));
+
+      for (const item of horizontalItems) {
+        const link = primaryNav.getByRole("link", { name: item.label, exact: true });
+        await link.click();
+        await expect(link, item.label).toHaveAttribute("aria-current", "page");
+        await expect(primaryNav.locator('a[aria-current="page"]')).toHaveCount(1);
+      }
     });
 
     test("theme toggle switches between light and dark", async ({ page }) => {
@@ -144,6 +187,7 @@ for (const locale of ACTIVE_LOCALES) {
         await expect(dialog).toBeVisible();
         await expect(dialog.getByRole("link", { name: firstNavItem.label })).toBeVisible();
         await expect(dialog.getByRole("link", { name: lastNavItem.label })).toBeVisible();
+        await expect(dialog.getByRole("link", { name: contactItem!.label })).toHaveAttribute("href", "#contact");
         const cvLink = dialog.getByRole("link", { name: profile.cv.label });
         await expect(cvLink).toHaveAttribute("href", profile.cv.fileUrl);
         await expect(cvLink).toHaveAttribute("download", profile.cv.fileName);

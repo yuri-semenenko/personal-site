@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Header } from "@/components/header";
 import { ViewModeProvider } from "@/components/view-mode";
@@ -109,6 +109,21 @@ describe("Header", () => {
     fireEvent.pointerLeave(primaryNav);
 
     expect(aboutLink.querySelector("[data-slot='primary-nav-indicator']")).not.toBeNull();
+  });
+
+  it("lists the primary items in vertical mode and every section in page order in horizontal mode", () => {
+    const labelsOf = () =>
+      within(screen.getByRole("navigation", { name: enContent.ui.a11y.primaryNav }))
+        .getAllByRole("link")
+        .map((link) => link.textContent);
+
+    renderHeader();
+    expect(labelsOf()).toEqual(enContent.navigation.items.map((item) => item.label));
+    cleanup();
+
+    localStorage.setItem("view-mode", "horizontal");
+    renderHeader();
+    expect(labelsOf()).toEqual(enContent.navigation.horizontalItems!.map((item) => item.label));
   });
 
   it("does not mark About active when the horizontal hero panel is visible", () => {

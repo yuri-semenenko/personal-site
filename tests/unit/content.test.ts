@@ -50,12 +50,26 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       }
     });
 
-    it("horizontal-only items do not duplicate the primary nav ids", () => {
-      const primaryIds = new Set(content.navigation.items.map((item) => item.sectionId).filter(Boolean));
+    it("primary navigation is About, Experience, Engineering Cases, Principles, Teaching, Contact", () => {
+      expect(content.navigation.items.map((item) => item.sectionId)).toEqual([
+        "about",
+        "experience",
+        "cases",
+        "principles",
+        "teaching",
+        "contact",
+      ]);
+    });
 
-      for (const item of content.navigation.horizontalItems ?? []) {
-        expect(primaryIds.has(item.sectionId), `horizontal nav item "${item.label}" sectionId`).toBe(false);
-      }
+    it("horizontal items list each section once and include every primary item in the same order", () => {
+      const horizontalIds = (content.navigation.horizontalItems ?? []).map((item) => item.sectionId);
+      const primaryIds = content.navigation.items.map((item) => item.sectionId);
+
+      expect(new Set(horizontalIds).size, "duplicate horizontal section ids").toBe(horizontalIds.length);
+
+      let matched = 0;
+      for (const id of horizontalIds) if (id === primaryIds[matched]) matched++;
+      expect(matched, "primary items as a subsequence of horizontal items").toBe(primaryIds.length);
     });
 
     it("logo is non-empty", () => {
@@ -254,7 +268,7 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
     });
 
     it("the Projects navigation entry has content with accessible evidence link labels", () => {
-      expect(content.navigation.items.some((item) => item.sectionId === "projects")).toBe(true);
+      expect((content.navigation.horizontalItems ?? []).some((item) => item.sectionId === "projects")).toBe(true);
       expect(content.projects.length).toBeGreaterThan(0);
 
       for (const project of content.projects) {
@@ -298,6 +312,13 @@ describe("Content parity across locales", () => {
     it("have the same case ids in the same order", () => {
       expect(other.cases.map((item) => item.id)).toEqual(en.cases.map((item) => item.id));
       expect(other.projects.map((item) => item.id)).toEqual(en.projects.map((item) => item.id));
+    });
+
+    it("list the same navigation sections in the same order", () => {
+      const ids = (items: typeof en.navigation.items) => items.map((item) => item.sectionId);
+
+      expect(ids(other.navigation.items)).toEqual(ids(en.navigation.items));
+      expect(ids(other.navigation.horizontalItems ?? [])).toEqual(ids(en.navigation.horizontalItems ?? []));
     });
 
     it("link the same experience entries to the same cases", () => {

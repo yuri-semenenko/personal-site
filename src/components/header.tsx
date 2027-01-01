@@ -22,15 +22,10 @@ type Props = {
 export function Header({ navigation, a11y, locale, localeSwitcher, viewMode }: Props) {
   const { effectiveMode } = useViewMode();
   const reduceMotion = useReducedMotion();
-  const navItems = useMemo(() => {
-    if (effectiveMode !== "horizontal" || !navigation.horizontalItems?.length) {
-      return navigation.items;
-    }
-
-    return navigation.items.flatMap((item) =>
-      item.sectionId === "contact" ? [...navigation.horizontalItems!, item] : [item],
-    );
-  }, [effectiveMode, navigation.horizontalItems, navigation.items]);
+  const navItems = useMemo(
+    () => (effectiveMode === "horizontal" ? (navigation.horizontalItems ?? navigation.items) : navigation.items),
+    [effectiveMode, navigation.horizontalItems, navigation.items],
+  );
 
   const sectionIds = useMemo(
     () => navItems.map((item) => item.sectionId).filter((id): id is string => Boolean(id)),
@@ -87,7 +82,12 @@ export function Header({ navigation, a11y, locale, localeSwitcher, viewMode }: P
       <div data-slot="header-navigation-row" className="hidden border-t border-border/70 bg-background/35 lg:block">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <nav
-            className="flex h-11 items-center justify-center gap-3 xl:gap-4 2xl:gap-7"
+            className={cn(
+              "flex h-11 items-center justify-center gap-3 xl:gap-4 2xl:gap-7",
+              // Horizontal mode lists every section (11 items): tighter below xl to fit 1024px, and no wider
+              // than xl spacing at 2xl so the row stays inside the page column.
+              effectiveMode === "horizontal" && "max-xl:gap-2 2xl:gap-4",
+            )}
             aria-label={a11y.primaryNav}
             onPointerLeave={() => setPreviewId(undefined)}
           >
@@ -110,7 +110,8 @@ export function Header({ navigation, a11y, locale, localeSwitcher, viewMode }: P
                   onBlur={() => setPreviewId(undefined)}
                   onPointerEnter={() => setPreviewId(item.sectionId)}
                   className={cn(
-                    "relative font-mono text-xs uppercase tracking-wide transition-colors whitespace-nowrap",
+                    "relative font-mono text-xs uppercase transition-colors whitespace-nowrap",
+                    effectiveMode === "horizontal" ? "tracking-normal xl:tracking-wide" : "tracking-wide",
                     isActive || isHighlighted ? "text-primary" : "text-muted-foreground hover:text-foreground",
                   )}
                   aria-current={isActive ? "page" : undefined}
