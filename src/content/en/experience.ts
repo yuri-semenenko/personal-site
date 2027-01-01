@@ -12,14 +12,14 @@ export const experience: ExperienceItemModel[] = [
       "Own migration of major UI components from the legacy stack to React / Storybook / Tailwind.",
       "Built and maintain an internal client wrapping the Lightstreamer SDK for real-time data, used across multiple components.",
       "Support engineering quality through code review, technical discussions, and coordination with backend and QA.",
-      "Mentor 1-2 juniors and currently organising a company-wide frontend community spanning 4+ technical teams across multiple offices and countries.",
+      "Mentor 1–2 juniors and currently organising a company-wide frontend community spanning 4+ technical teams across multiple offices and countries.",
     ],
     achievements: [
       "Promoted from Senior Frontend Engineer to Staff Engineer III after the first year, then to Lead Developer in December 2026.",
-      "Migrated 10-15 major components (skeletons, tables, composite molecules) to the new stack — base atoms not included.",
+      "Migrated 10–15 major components (skeletons, tables, composite molecules) to the new stack — base atoms not included.",
       "Shipped internal Lightstreamer SDK client adopted by multiple components for real-time data flow.",
       "Defended and shipped ~5 of ~8 POCs in six months (~60% adoption rate).",
-      "Review 2-4 PRs per day as a required reviewer — gating quality at merge time.",
+      "Review 2–4 PRs per day as a required reviewer — gating quality at merge time.",
     ],
     technologies: [
       "React",
@@ -52,7 +52,7 @@ export const experience: ExperienceItemModel[] = [
       "Shipped new pages and frontend services to expand product functionality.",
     ],
     achievements: [
-      "ESLint overhaul (automated import sorting + stricter validation rules) cut PR review cycle by 30-40%.",
+      "ESLint overhaul (automated import sorting + stricter validation rules) cut PR review cycle by 30–40%.",
       "Component Library proposal accepted by leadership; established working channel with the design team and shipped first demo components.",
       "Worked across four products on different React versions without forcing premature consolidation — pragmatic over ideological.",
     ],
@@ -75,7 +75,7 @@ export const experience: ExperienceItemModel[] = [
     achievements: [
       "Fully rewrote the design system to the new visual language; improved component file structure and accelerated project build.",
       "Delivered 20% performance gain on the legacy Ember.js codebase through targeted optimisation and refactoring.",
-      "Achieved 80-85%+ unit test coverage on the new React modules.",
+      "Achieved 80–85%+ unit test coverage on the new React modules.",
       "4+ year tenure on the same team — endorsed by the CTO and Engineering Lead as a high-trust contributor.",
     ],
     technologies: [
