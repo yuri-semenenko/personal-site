@@ -1,25 +1,5 @@
 export type Locale = "en" | "ru" | "pl" | "be";
 
-export type BadgeVariant = "default" | "primary" | "secondary" | "success" | "muted";
-
-export type StatusKey =
-  | "open-to-work"
-  | "open-to-projects"
-  | "open-to-offers"
-  | "not-looking"
-  | "available-remote"
-  | "available-hybrid"
-  | "available-onsite"
-  | "consulting"
-  | "freelance"
-  | "mentoring"
-  | "relocatable";
-
-export interface StatusEntry {
-  key: StatusKey;
-  enabled: boolean;
-}
-
 export type Theme = "light" | "dark" | "system";
 
 export type SocialType = "email" | "linkedin" | "github" | "telegram" | "location" | "mentoring";
@@ -43,9 +23,13 @@ export interface ProfileModel {
   headline: string;
   /** Concise role for structured data (schema.org jobTitle); not the long headline. */
   jobTitle: string;
+  /** Hero location line, including the work format (for example "Kraków, Poland · Remote"). */
   location: string;
+  /** One line under the role in the hero: what the person specialises in. */
+  specialization: string;
+  /** The single availability line in the hero. Claims only what the owner has confirmed. */
+  availability: string;
   summary: string;
-  statuses: StatusEntry[];
   highlights: string[];
   /** Data rendered inside the decorative hero code card. */
   codeCard: {
@@ -63,7 +47,6 @@ export interface ProfileModel {
   };
   cta: {
     contact: string;
-    experience: string;
   };
   seo: SeoModel;
 }
@@ -270,7 +253,6 @@ export interface UiModel {
     /** Link text from an experience entry to its case. */
     readCase: string;
   };
-  statusLabels: Record<StatusKey, string>;
   testimonialsNote: {
     prefix: string;
     linkLabel: string;

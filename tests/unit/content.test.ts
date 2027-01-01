@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { getContent } from "@/content";
-import { STATUS_VARIANTS } from "@/content/statuses";
 import type { LinkModel } from "@/content/types";
 import { ACTIVE_LOCALES } from "@/lib/locales";
 
@@ -103,16 +102,11 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
   });
 
   describe("profile", () => {
-    it("every status key has a label and a variant", () => {
-      for (const status of content.profile.statuses) {
-        expect(content.ui.statusLabels[status.key], `status "${status.key}" label`).toBeDefined();
-        expect(STATUS_VARIANTS[status.key], `status "${status.key}" variant`).toBeDefined();
+    it("hero lines (location, role, specialization, availability) are non-empty", () => {
+      const { location, headline, specialization, availability } = content.profile;
+      for (const [key, value] of Object.entries({ location, headline, specialization, availability })) {
+        expect(value.trim(), `profile "${key}"`).not.toBe("");
       }
-    });
-
-    it("status keys are unique within the profile", () => {
-      const keys = content.profile.statuses.map((s) => s.key);
-      expect(new Set(keys).size).toBe(keys.length);
     });
 
     it("CV file is present on disk under public/files/", () => {
@@ -149,12 +143,6 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
     it("every label is non-empty", () => {
       for (const [key, label] of Object.entries(content.ui.labels)) {
         expect(label.trim(), `label "${key}"`).not.toBe("");
-      }
-    });
-
-    it("every status label is non-empty", () => {
-      for (const [key, label] of Object.entries(content.ui.statusLabels)) {
-        expect(label.trim(), `status "${key}" label`).not.toBe("");
       }
     });
 

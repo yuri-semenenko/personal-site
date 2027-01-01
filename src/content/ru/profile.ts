@@ -2,24 +2,15 @@ import type { ProfileModel } from "../types";
 
 export const profile: ProfileModel = {
   name: "Юрий Семененко",
-  headline: "Lead Frontend Engineer — React, TypeScript и архитектура фронтенда",
+  headline: "Lead Frontend Engineer",
   jobTitle: "Lead Frontend Engineer",
-  location: "Краков, Польша",
+  location: "Краков, Польша · удалённо",
+  specialization:
+    "Поэтапная модернизация корпоративных платформ, архитектура UI и дизайн-системы, качество разработки.",
+  // TODO(owner): Which roles, format (employment/contract), geography and start date are you open to?
+  availability: "Доступен для удалённой работы и интересных проектов · открыт к менторингу",
   summary:
     "Более 15 лет разрабатываю и модернизирую веб-приложения. Работаю с React и TypeScript, поэтапно обновляю корпоративные платформы, проектирую переиспользуемые UI-компоненты и улучшаю качество кода. Помогаю разработчикам расти, провожу код-ревью в нескольких командах и внедряю ИИ в процессы разработки с проверками на уровне репозитория.",
-  statuses: [
-    { key: "open-to-work", enabled: false },
-    { key: "available-remote", enabled: true },
-    { key: "open-to-projects", enabled: true },
-    { key: "open-to-offers", enabled: false },
-    { key: "not-looking", enabled: false },
-    { key: "available-hybrid", enabled: false },
-    { key: "available-onsite", enabled: false },
-    { key: "consulting", enabled: false },
-    { key: "freelance", enabled: false },
-    { key: "mentoring", enabled: true },
-    { key: "relocatable", enabled: false },
-  ],
   highlights: [
     "15+ лет коммерческой разработки веб-приложений",
     "Повысил производительность legacy-платформы на Ember.js примерно на 20%",
@@ -41,7 +32,6 @@ export const profile: ProfileModel = {
   },
   cta: {
     contact: "Связаться со мной",
-    experience: "Смотреть опыт",
   },
   seo: {
     title: "Юрий Семененко — Lead Frontend Engineer",

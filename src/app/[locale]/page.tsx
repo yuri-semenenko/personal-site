@@ -1,6 +1,5 @@
 import { getContent } from "@/content";
 import type { Locale } from "@/content/types";
-import { STATUS_VARIANTS } from "@/content/statuses";
 import { isExpired } from "@/lib/expiry";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -42,11 +41,7 @@ export default async function Home({ params }: Props) {
     certifications,
     education,
   } = getContent(locale);
-  const emailContact = contacts.items.find((item) => item.type === "email");
   const linkedinContact = contacts.items.find((item) => item.type === "linkedin");
-  const activeStatuses = profile.statuses
-    .filter((s) => s.enabled)
-    .map((s) => ({ key: s.key, label: ui.statusLabels[s.key], variant: STATUS_VARIANTS[s.key] }));
   // TRADEOFF(ceiling: the page is static, so an expiry only takes effect on the next build; upgrade: scheduled redeploy or ISR revalidate): expired credentials are hidden at build time.
   const activeCertifications = certifications.filter((item) => !isExpired(item.expires, new Date()));
 
@@ -62,7 +57,7 @@ export default async function Home({ params }: Props) {
         />
 
         <ViewModeMain>
-          <Hero profile={profile} statuses={activeStatuses} emailContact={emailContact} />
+          <Hero profile={profile} />
           <AboutSection profile={profile} ui={ui} />
           <ExperienceSection items={experience} cases={cases} ui={ui} />
           <CasesSection items={cases} ui={ui} />

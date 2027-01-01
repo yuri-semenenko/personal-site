@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getContent } from "@/content";
 import type { Locale } from "@/content/types";
-import { STATUS_VARIANTS } from "@/content/statuses";
 import { SITE_HOST } from "@/lib/site";
 
 // `alt` is a static module export, so it can't vary by locale; the EN title
@@ -17,7 +16,7 @@ type Props = {
 
 export default async function OpengraphImage({ params }: Props) {
   const { locale } = await params;
-  const { profile, ui } = getContent(locale);
+  const { profile } = getContent(locale);
 
   return new ImageResponse(
     <div
@@ -73,7 +72,7 @@ export default async function OpengraphImage({ params }: Props) {
         }}
       />
 
-      <div style={{ display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <span
           style={{
             fontSize: 22,
@@ -84,6 +83,15 @@ export default async function OpengraphImage({ params }: Props) {
           }}
         >
           &lt;YURI SEMENENKO /&gt;
+        </span>
+        <span
+          style={{
+            fontFamily: "monospace",
+            fontSize: 22,
+            color: "#6b7280",
+          }}
+        >
+          {SITE_HOST}
         </span>
       </div>
 
@@ -120,59 +128,45 @@ export default async function OpengraphImage({ params }: Props) {
         >
           {profile.headline}
         </p>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <div style={{ display: "flex", gap: 16 }}>
-          {profile.statuses
-            .filter((s) => s.enabled)
-            .map((s) => {
-              const label = ui.statusLabels[s.key];
-              const variant = STATUS_VARIANTS[s.key];
-              return (
-                <span
-                  key={s.key}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    padding: "10px 18px",
-                    borderRadius: 8,
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    fontFamily: "monospace",
-                    fontSize: 20,
-                    color: "#e5e7eb",
-                    background: "rgba(255,255,255,0.04)",
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: "50%",
-                      background: variant === "success" ? "#10b981" : variant === "secondary" ? "#c084fc" : "#4c84ff",
-                      display: "flex",
-                    }}
-                  />
-                  {label}
-                </span>
-              );
-            })}
-        </div>
-        <span
+        <p
           style={{
-            fontFamily: "monospace",
-            fontSize: 22,
-            color: "#6b7280",
+            fontSize: 28,
+            color: "#9aa6b5",
+            margin: 0,
+            maxWidth: 900,
+            lineHeight: 1.3,
           }}
         >
-          {SITE_HOST}
+          {profile.specialization}
+        </p>
+      </div>
+
+      <div style={{ display: "flex" }}>
+        <span
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "10px 18px",
+            borderRadius: 8,
+            border: "1px solid rgba(255,255,255,0.12)",
+            fontFamily: "monospace",
+            fontSize: 20,
+            color: "#e5e7eb",
+            background: "rgba(255,255,255,0.04)",
+          }}
+        >
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: "#10b981",
+              display: "flex",
+              flexShrink: 0,
+            }}
+          />
+          {profile.availability}
         </span>
       </div>
     </div>,
