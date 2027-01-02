@@ -316,6 +316,44 @@ for (const locale of ACTIVE_LOCALES) {
       }
     });
 
+    test("mobile menu stays reachable in landscape by scrolling", async ({ browser }) => {
+      const viewport = { width: 896, height: 414 };
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      try {
+        await page.goto(path);
+        await page.getByRole("button", { name: ui.a11y.openMenu }).click();
+
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        const contactLink = dialog.getByRole("link", { name: lastNavItem.label });
+        const cvLink = dialog.getByRole("link", { name: profile.cv.label });
+        const close = dialog.getByRole("button", { name: ui.a11y.closeMenu });
+
+        // Real wheel input over the menu, not scrollIntoView: the menu itself must scroll.
+        const box = (await dialog.boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        for (const link of [contactLink, cvLink]) {
+          await expect(async () => {
+            await page.mouse.wheel(0, 200);
+            const linkBox = (await link.boundingBox())!;
+            expect(linkBox.y).toBeGreaterThanOrEqual(0);
+            expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(viewport.height);
+          }).toPass({ timeout: 5_000 });
+        }
+        await expect(contactLink).toBeInViewport({ ratio: 1 });
+        await expect(cvLink).toBeInViewport({ ratio: 1 });
+        await expect(close).toBeInViewport({ ratio: 1 });
+
+        await contactLink.click();
+        await expect(dialog).toBeHidden();
+        await expect(page).toHaveURL(/#contact$/);
+        await expect(page.locator("#contact-heading")).toBeInViewport({ timeout: 10_000 });
+      } finally {
+        await context.close();
+      }
+    });
+
     test("mobile menu closes when resized to desktop viewport", async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
