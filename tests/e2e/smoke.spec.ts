@@ -7,6 +7,7 @@ const SPY_BAND_TOP = 220;
 
 /** Scrolls instantly so the section's top edge sits inside the scroll-spy band. */
 async function scrollSectionIntoBand(page: Page, id: string) {
+  await page.evaluate(async () => document.fonts.ready); // a late font swap would shift the layout under the scroll
   await page.evaluate(
     ([sectionId, offset]) => {
       const top = document.getElementById(sectionId)!.getBoundingClientRect().top + window.scrollY - offset;
@@ -14,6 +15,18 @@ async function scrollSectionIntoBand(page: Page, id: string) {
     },
     [id, SPY_BAND_TOP] as const,
   );
+}
+
+/**
+ * Scrolls deep into a section: its bottom edge ends 40px below the 35% line, so the next section's top is
+ * nearer to that line than this section's own top is.
+ */
+async function scrollSectionBottomBelowAnchor(page: Page, id: string) {
+  await page.evaluate(async () => document.fonts.ready);
+  await page.evaluate((sectionId) => {
+    const bottom = document.getElementById(sectionId)!.getBoundingClientRect().bottom + window.scrollY;
+    window.scrollTo({ top: bottom - (window.innerHeight * 0.35 + 40), behavior: "instant" });
+  }, id);
 }
 
 /** Horizontal mode: pixels between the scroll position and the left edge of the section's panel. */
@@ -178,6 +191,34 @@ for (const locale of ACTIVE_LOCALES) {
         await expect(link).toHaveAttribute("aria-current", "page");
       });
     }
+
+    test("switching to horizontal from deep inside a tall section opens that section, not the next", async ({
+      page,
+    }) => {
+      const tall = "projects";
+      const next = sectionIds[sectionIds.indexOf(tall) + 1]!;
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(`${path}#about`);
+      await scrollSectionBottomBelowAnchor(page, tall);
+
+      // Precondition: the next section's top edge is nearer the 35% line than the tall section's own top edge.
+      const distances = await page.evaluate(
+        ([current, following]) => {
+          const anchor = window.innerHeight * 0.35;
+          const distance = (id: string) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - anchor);
+          return { current: distance(current!), following: distance(following!) };
+        },
+        [tall, next],
+      );
+      expect(distances.following, `${next} top vs ${tall} top`).toBeLessThan(distances.current);
+
+      await expectScrollSpyAt(page, tall);
+      await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+
+      await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+      await expect.poll(() => distanceToPanel(page, tall)).toBeLessThan(4);
+    });
 
     test("theme toggle switches between light and dark", async ({ page }) => {
       await page.goto(path);
