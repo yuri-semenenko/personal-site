@@ -29,6 +29,15 @@ async function scrollSectionBottomBelowAnchor(page: Page, id: string) {
   }, id);
 }
 
+/**
+ * Clicks at the button's coordinates. `locator.click()` scrolls the page first, even for a button in the sticky
+ * header, which would change the section in view before the click lands.
+ */
+async function clickWithoutScrolling(page: Page, name: string) {
+  const box = (await page.getByRole("button", { name }).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 /** Horizontal mode: pixels between the scroll position and the left edge of the section's panel. */
 function distanceToPanel(page: Page, id: string) {
   return page.evaluate((sectionId) => {
@@ -179,7 +188,7 @@ for (const locale of ACTIVE_LOCALES) {
         await expectScrollSpyAt(page, target);
         await expect(page).toHaveURL(/#about$/);
 
-        await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+        await clickWithoutScrolling(page, ui.viewMode.switchToHorizontal);
 
         await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
         await expect.poll(() => distanceToPanel(page, target)).toBeLessThan(4);
@@ -214,7 +223,7 @@ for (const locale of ACTIVE_LOCALES) {
       expect(distances.following, `${next} top vs ${tall} top`).toBeLessThan(distances.current);
 
       await expectScrollSpyAt(page, tall);
-      await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+      await clickWithoutScrolling(page, ui.viewMode.switchToHorizontal);
 
       await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
       await expect.poll(() => distanceToPanel(page, tall)).toBeLessThan(4);
@@ -500,7 +509,7 @@ test.describe("View mode", () => {
       page.getByRole("navigation", { name: ui.a11y.primaryNav }).locator('a[aria-current="page"]'),
     ).toHaveCount(0);
 
-    await page.getByRole("button", { name: ui.viewMode.switchToHorizontal }).click();
+    await clickWithoutScrolling(page, ui.viewMode.switchToHorizontal);
 
     await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
     await expect.poll(() => distanceToPanel(page, "skills")).toBeLessThan(4);

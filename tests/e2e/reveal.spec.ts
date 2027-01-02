@@ -278,7 +278,7 @@ for (const locale of ACTIVE_LOCALES) {
         () =>
           new Promise<number[]>((resolve) => {
             const seen: number[] = [];
-            document.querySelector<HTMLAnchorElement>('header nav a[href="#skills"]')!.click();
+            document.querySelector<HTMLAnchorElement>('header nav a[href="#teaching"]')!.click();
             const sample = () => {
               seen.push(window.scrollY);
               if (seen.length < 12) requestAnimationFrame(sample);
