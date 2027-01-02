@@ -8,7 +8,7 @@ import { ViewModeMain, ViewModeProvider, ViewModeShell } from "@/components/view
 import { Hero } from "@/components/hero";
 import { AboutSection } from "@/components/sections/about";
 import { ExperienceSection } from "@/components/sections/experience";
-import { LeadershipSection } from "@/components/sections/leadership";
+import { CasesSection } from "@/components/sections/cases";
 import { ProjectsSection } from "@/components/sections/projects";
 import { PrinciplesSection } from "@/components/sections/principles";
 import { TeachingSection } from "@/components/sections/teaching";
@@ -32,7 +32,7 @@ export default async function Home({ params }: Props) {
     navigation,
     contacts,
     experience,
-    leadership,
+    cases,
     projects,
     principles,
     teaching,
@@ -64,8 +64,8 @@ export default async function Home({ params }: Props) {
         <ViewModeMain>
           <Hero profile={profile} statuses={activeStatuses} emailContact={emailContact} />
           <AboutSection profile={profile} ui={ui} />
-          <ExperienceSection items={experience} ui={ui} />
-          <LeadershipSection items={leadership} ui={ui} />
+          <ExperienceSection items={experience} cases={cases} ui={ui} />
+          <CasesSection items={cases} ui={ui} />
           <ProjectsSection items={projects} ui={ui} />
           <PrinciplesSection items={principles} ui={ui} />
           <TeachingSection items={teaching} mentoring={mentoring} ui={ui} />

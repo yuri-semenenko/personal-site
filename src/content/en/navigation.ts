@@ -6,7 +6,7 @@ export const navigation: NavigationModel = {
   items: [
     { label: "About", href: "#about", sectionId: "about" },
     { label: "Experience", href: "#experience", sectionId: "experience" },
-    { label: "Leadership", href: "#leadership", sectionId: "leadership" },
+    { label: "Engineering Cases", href: "#cases", sectionId: "cases" },
     { label: "Projects", href: "#projects", sectionId: "projects" },
     { label: "Teaching", href: "#teaching", sectionId: "teaching" },
     { label: "Testimonials", href: "#testimonials", sectionId: "testimonials" },

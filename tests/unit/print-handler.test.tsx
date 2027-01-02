@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { PrintHandler } from "@/components/print-handler";
+import { Section } from "@/components/section";
 
 function fireWindowEvent(name: "beforeprint" | "afterprint") {
   window.dispatchEvent(new Event(name));
@@ -133,5 +134,110 @@ describe("PrintHandler — beforeprint", () => {
     unmount();
     fireWindowEvent("beforeprint");
     expect(document.documentElement.dataset.printing).toBeUndefined();
+  });
+});
+
+describe("PrintHandler — sections with a legacy alias", () => {
+  beforeEach(() => {
+    // Section renders Reveal; under reduced motion useReveal returns before it schedules anything.
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) => ({ matches: query.includes("reduce"), media: query }) as MediaQueryList,
+    );
+  });
+
+  function renderSections() {
+    render(
+      <>
+        <PrintHandler />
+        <Section id="cases" aliasId="leadership" eyebrow="03 / CASES" title="Cases" printSplit>
+          <div data-testid="cases-list">
+            <article>First</article>
+            <article>Second</article>
+          </div>
+          <p>After the list</p>
+        </Section>
+        <Section id="skills" eyebrow="08 / SKILLS" title="Skills">
+          <ul data-testid="skills-list">
+            <li>One</li>
+          </ul>
+        </Section>
+      </>,
+    );
+    const [cases, skills] = Array.from(document.querySelectorAll("section"));
+    return {
+      cases,
+      skills,
+      casesBlock: document.getElementById("cases")!,
+      skillsBlock: document.getElementById("skills")!,
+    };
+  }
+
+  const kinds = (wrapper: Element) =>
+    Array.from(wrapper.children).map((child) =>
+      child.querySelector("h2") ? "heading" : child.getAttribute("data-testid"),
+    );
+
+  it("wraps the heading block and the first content block, not the alias", () => {
+    const { casesBlock } = renderSections();
+    fireWindowEvent("beforeprint");
+
+    const wrapper = casesBlock.firstElementChild!;
+    expect(wrapper.hasAttribute("data-print-wrap")).toBe(true);
+    expect(kinds(wrapper)).toEqual(["heading", "cases-list"]);
+    expect(wrapper.querySelectorAll("article")).toHaveLength(2);
+    // The tail of the section stays outside the wrapper.
+    expect(casesBlock.lastElementChild?.tagName).toBe("P");
+  });
+
+  it("keeps the legacy anchor as a single element in front of the section block", () => {
+    const { casesBlock } = renderSections();
+
+    expect(document.querySelectorAll("#leadership")).toHaveLength(1);
+    expect(casesBlock.previousElementSibling?.id).toBe("leadership");
+
+    fireWindowEvent("beforeprint");
+    expect(document.querySelectorAll("#leadership")).toHaveLength(1);
+    expect(casesBlock.querySelector("#leadership")).toBeNull();
+  });
+
+  it("adds no inline style to the nodes it groups", () => {
+    const { casesBlock } = renderSections();
+    const before = Array.from(casesBlock.querySelectorAll("*")).map((el) => el.getAttribute("style"));
+    fireWindowEvent("beforeprint");
+
+    const grouped = Array.from(casesBlock.querySelectorAll("[data-print-wrap] > *"));
+    expect(grouped).toHaveLength(2);
+    expect(grouped.every((el) => !el.hasAttribute("style"))).toBe(true);
+    fireWindowEvent("afterprint");
+    expect(Array.from(casesBlock.querySelectorAll("*")).map((el) => el.getAttribute("style"))).toEqual(before);
+  });
+
+  it("restores the exact markup on afterprint and gives the same result on every print cycle", () => {
+    const { cases, skills } = renderSections();
+    const original = [cases.outerHTML, skills.outerHTML];
+    const printed: string[][] = [];
+
+    for (let cycle = 0; cycle < 3; cycle++) {
+      fireWindowEvent("beforeprint");
+      printed.push([cases.outerHTML, skills.outerHTML]);
+      fireWindowEvent("afterprint");
+      expect([cases.outerHTML, skills.outerHTML]).toEqual(original);
+    }
+
+    expect(printed[0]).not.toEqual(original);
+    expect(printed[1]).toEqual(printed[0]);
+    expect(printed[2]).toEqual(printed[0]);
+    expect(document.querySelectorAll("#leadership")).toHaveLength(1);
+  });
+
+  it("lets a printSplit section break inside the wrapper and keeps the others atomic", () => {
+    const { casesBlock, skillsBlock } = renderSections();
+    fireWindowEvent("beforeprint");
+
+    const splitWrapper = casesBlock.querySelector<HTMLElement>("[data-print-wrap]")!;
+    const atomicWrapper = skillsBlock.querySelector<HTMLElement>("[data-print-wrap]")!;
+    expect(splitWrapper.style.breakInside).toBe("auto");
+    expect(atomicWrapper.style.breakInside).toBe("avoid");
+    expect(kinds(atomicWrapper)).toEqual(["heading", "skills-list"]);
   });
 });

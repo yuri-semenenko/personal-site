@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 const PRINT_WRAP_ATTR = "data-print-wrap";
+const PRINT_SPLIT_ATTR = "data-print-split";
 
 export function PrintHandler() {
   useEffect(() => {
@@ -48,8 +49,13 @@ export function PrintHandler() {
         const firstContent = heading?.nextElementSibling as HTMLElement | null;
         if (!heading || !firstContent) return;
 
+        // A wrapper taller than a page cannot stay whole: Chromium would push it to a page of
+        // its own and print the heading alone on the page before. Sections that opt in with
+        // data-print-split (see <Section printSplit>) let the wrapper break and keep only the
+        // heading block with the start of the content (see print.css).
+        // TRADEOFF(ceiling: opt-in per section, so a new section with a first block taller than a page must set it; upgrade: measure the wrapper against the page height here, which reads the screen layout, not the print one): split by declaration.
         const wrapper = document.createElement("div");
-        wrapper.style.breakInside = "avoid";
+        wrapper.style.breakInside = sectionDiv.hasAttribute(PRINT_SPLIT_ATTR) ? "auto" : "avoid";
         wrapper.setAttribute(PRINT_WRAP_ATTR, "");
         sectionDiv.insertBefore(wrapper, heading);
         wrapper.appendChild(heading);

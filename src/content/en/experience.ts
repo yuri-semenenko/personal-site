@@ -5,22 +5,9 @@ export const experience: ExperienceItemModel[] = [
     company: "StoneX Group Inc.",
     role: "Lead Developer",
     period: { start: "2024-11", label: "Nov 2024 – Present" },
+    // TODO(owner): Is "publicly listed" acceptable here? The site said NYSE-listed, but public filings show Nasdaq, so no exchange is named.
     summary:
-      "Lead Developer on a business-critical FinTech platform at a NYSE-listed institutional brokerage. I help migrate the Sitecore, .NET, JavaScript and Preact frontend to React, Next.js and TypeScript across a distributed team.",
-    responsibilities: [
-      "Evaluate architecture options through POCs and review implementations across the frontend teams.",
-      "Own migration of major UI components from the legacy stack to React / Storybook / Tailwind.",
-      "Built and maintain an internal client wrapping the Lightstreamer SDK for real-time data, used across multiple components.",
-      "Support engineering quality through code review, technical discussions, and coordination with backend and QA.",
-      "Mentor 1–2 juniors and currently organising a company-wide frontend community spanning 4+ technical teams across multiple offices and countries.",
-    ],
-    achievements: [
-      "Promoted from Senior Frontend Engineer to Staff Engineer III after the first year, then to Lead Developer in December 2026.",
-      "Migrated 10–15 major components (skeletons, tables, composite molecules) to the new stack — base atoms not included.",
-      "Shipped internal Lightstreamer SDK client adopted by multiple components for real-time data flow.",
-      "Defended and shipped ~5 of ~8 POCs in six months (~60% adoption rate).",
-      "Review 2–4 PRs per day as a required reviewer — gating quality at merge time.",
-    ],
+      "Lead Developer on a business-critical FinTech platform at a publicly listed institutional brokerage. Promoted from Senior Frontend Engineer to Staff Engineer III after the first year, then to Lead Developer in December 2026. I mentor 1–2 juniors and help migrate the Sitecore, .NET, JavaScript and Preact frontend to React, Next.js and TypeScript.",
     technologies: [
       "React",
       "Next.js",
@@ -37,47 +24,24 @@ export const experience: ExperienceItemModel[] = [
       "Vercel",
     ],
     featured: true,
+    caseId: "case-stonex",
   },
   {
     company: "Synder",
     role: "Senior Frontend Engineer",
     period: { start: "2023-11", label: "Nov 2023 – Sep 2024" },
     summary:
-      "Synder is a Y-Combinator-backed FinTech B2B SaaS automating accounting workflows for QuickBooks, Xero and payment-platform integrations. Senior FE role across four microfrontend products built on different React versions, with inconsistent component states and varying levels of implementation. The product needed both day-to-day delivery and longer-term consolidation of frontend standards.",
-    responsibilities: [
-      "Collaborated with product owners, backend engineers, designers and QA across four parallel products.",
-      "Owned ESLint configuration overhaul end-to-end.",
-      "Pitched and led a Component Library proposal — research, leadership pitch, design-team alignment, first demo components.",
-      "Conducted regular code reviews and contributed to frontend best practices.",
-      "Shipped new pages and frontend services to expand product functionality.",
-    ],
-    achievements: [
-      "ESLint overhaul (automated import sorting + stricter validation rules) cut PR review cycle by 30–40%.",
-      "Component Library proposal accepted by leadership; established working channel with the design team and shipped first demo components.",
-      "Worked across four products on different React versions without forcing premature consolidation — pragmatic over ideological.",
-    ],
+      "Senior Frontend Engineer at a FinTech B2B SaaS that automates accounting workflows for QuickBooks, Xero and payment platforms. I worked across four microfrontend products with product owners, backend engineers, designers and QA, and shipped new pages and frontend services. I also ran code reviews, overhauled ESLint and pitched a Component Library.",
     technologies: ["React", "Redux", "RTK Query", "TypeScript", "ESLint", "Microfrontends"],
     featured: true,
+    caseId: "case-synder",
   },
   {
     company: "Monterosa",
     role: "Frontend Engineer",
     period: { start: "2019-01", label: "Jan 2019 – Sep 2023" },
     summary:
-      "Monterosa builds live audience engagement products for sports and media — interactive polls, predictions and live events at broadcast scale. Worked on the core real-time engagement platform with a legacy Ember.js codebase and an evolving design system. The team needed both modernisation (Ember → React) and a unified UI direction. Joined the team from Minsk in January 2019; relocated to Kraków in March 2022 and continued on the same team with the same scope and delivery cadence.",
-    responsibilities: [
-      "Owned the design-system rewrite to the new visual language.",
-      "Refactored the legacy Ember.js codebase for performance and maintainability.",
-      "Built and integrated React modules during progressive migration.",
-      "Wrote unit tests for new React modules and conducted code reviews.",
-      "Worked across Ember.js, React, TypeScript, SCSS, Handlebars, CoffeeScript and Zustand on the same product.",
-    ],
-    achievements: [
-      "Fully rewrote the design system to the new visual language; improved component file structure and accelerated project build.",
-      "Delivered 20% performance gain on the legacy Ember.js codebase through targeted optimisation and refactoring.",
-      "Achieved 80–85%+ unit test coverage on the new React modules.",
-      "4+ year tenure on the same team — endorsed by the CTO and Engineering Lead as a high-trust contributor.",
-    ],
+      "Frontend Engineer on the core real-time engagement platform at Monterosa, which builds live audience engagement products for sports and media. I refactored legacy Ember.js code, rewrote the design system and built React modules during the progressive migration. I joined from Minsk in January 2019 and relocated to Kraków in March 2022, staying on the same team and scope for 4+ years in total.",
     technologies: [
       "Ember.js",
       "React",
@@ -91,38 +55,23 @@ export const experience: ExperienceItemModel[] = [
       "React Testing Library",
     ],
     featured: true,
+    caseId: "case-monterosa",
   },
   {
     company: "Belitsoft",
     role: "Frontend Developer",
     period: { start: "2014-08", label: "Aug 2014 – Dec 2018" },
     summary:
-      "Long-term and short-term frontend work for CMS-based platforms and reusable component libraries — including the Bossrevolution and WebMD platforms and the Lundberg Design site.",
-    responsibilities: [
-      "Developed maintainable, cross-browser web applications.",
-      "Created reusable components for faster integration of similar features.",
-      "Built complex animations and added test coverage.",
-      "Developed Drupal-based components, admin panel parts, modules, and CKEditor 4.x plugin integrations.",
-    ],
-    achievements: [
-      "Played a key role in the Bossrevolution project, improving user experience.",
-      "Trained and supervised junior colleagues.",
-      "Contributed to WebMD and Lundberg Design.",
-    ],
+      "Long-term and short-term frontend work on CMS-based platforms and reusable component libraries, including the Bossrevolution and WebMD platforms and the Lundberg Design site. I built cross-browser applications, reusable components and animations, added test coverage, and developed Drupal modules, admin panel parts and CKEditor 4.x plugin integrations. I played a key role on Bossrevolution, improving user experience, and trained and supervised junior colleagues.",
     technologies: ["HTML", "CSS", "JavaScript", "Drupal", "CKEditor API", "Animations", "Testing"],
   },
   {
     company: "Belitsoft · Startup Labs · EPAM",
     role: "Earlier Career",
     period: { start: "2011-07", label: "2011 – 2014" },
+    // TODO(owner): Which company was the Fishpond.com.au work for? The summary names the store without tying it to a company.
     summary:
-      "Built web applications and reusable components at Belitsoft (2011–2013), maintained e-commerce and marketing sites at Startup Labs (2012–2013), and built Drupal CMS features and helped coordinate delivery at EPAM Systems (2013–2014).",
-    responsibilities: [],
-    achievements: [
-      "Shipped reusable component sets that accelerated delivery across multiple client projects.",
-      "Supported the Fishpond.com.au online store as a frontend contributor.",
-      "Built cross-browser corporate and advertising sites and email templates at EPAM.",
-    ],
+      "Belitsoft (2011–2013): web applications and reusable component sets that sped up delivery across multiple client projects. Startup Labs (2012–2013): maintained e-commerce and marketing sites. EPAM Systems (2013–2014): Drupal CMS features, cross-browser corporate and advertising sites, email templates, and help with coordinating delivery. I also supported the Fishpond.com.au online store as a frontend contributor.",
     technologies: ["HTML", "CSS", "JavaScript", "jQuery"],
   },
 ];

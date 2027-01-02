@@ -1,84 +1,64 @@
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StaggeredItem, StaggeredList } from "@/components/reveal";
 import { Section } from "@/components/section";
-import type { ExperienceItemModel, UiModel } from "@/content/types";
+import type { EngineeringCaseModel, ExperienceItemModel, UiModel } from "@/content/types";
 
 type Props = {
   items: ExperienceItemModel[];
+  /** Resolves `ExperienceItemModel.caseId` to the case title used in the link's accessible name. */
+  cases: EngineeringCaseModel[];
   ui: UiModel;
 };
 
-export function ExperienceSection({ items, ui }: Props) {
+export function ExperienceSection({ items, cases, ui }: Props) {
   return (
     <Section id="experience" eyebrow={ui.sections.experience.eyebrow} title={ui.sections.experience.title}>
       <StaggeredList as="ol" className="relative space-y-10 border-l border-border pl-8 sm:pl-10">
-        {items.map((item, index) => (
-          <StaggeredItem as="li" key={`${item.company}-${item.period.start}`} className="relative">
-            <span
-              aria-hidden
-              className={cn(
-                "absolute -left-9.5 top-2 h-3 w-3 rounded-full border-2 sm:-left-11.5",
-                item.featured ? "border-primary bg-background" : "border-border bg-card",
-              )}
-            />
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="text-xl text-foreground">{item.company}</h3>
-              <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{item.period.label}</p>
-            </div>
-            <p className="mt-1 font-mono text-sm text-primary">{item.role}</p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
-
-            {item.achievements.length > 0 && (
-              <div className="mt-4">
-                <p className="font-mono text-xs uppercase tracking-wide text-foreground">{ui.labels.outcome}</p>
-                <ul className="mt-2 space-y-1.5">
-                  {item.achievements.map((achievement) => (
-                    <li key={achievement} className="flex items-start gap-2 text-sm text-foreground">
-                      <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                      {achievement}
-                    </li>
-                  ))}
-                </ul>
+        {items.map((item) => {
+          const caseTitle = cases.find((c) => c.id === item.caseId)?.title;
+          return (
+            <StaggeredItem as="li" key={`${item.company}-${item.period.start}`} className="relative">
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute -left-9.5 top-2 h-3 w-3 rounded-full border-2 sm:-left-11.5",
+                  item.featured ? "border-primary bg-background" : "border-border bg-card",
+                )}
+              />
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-xl text-foreground">{item.company}</h3>
+                <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{item.period.label}</p>
               </div>
-            )}
+              <p className="mt-1 font-mono text-sm text-primary">{item.role}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
 
-            {item.responsibilities.length > 0 && (
-              <details className="group mt-3" open={index === 0}>
-                <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md px-1.5 py-1 -ml-1.5 font-mono text-xs uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
-                  <ChevronRight
-                    aria-hidden
-                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90"
-                  />
-                  <span className="underline decoration-dotted underline-offset-4 decoration-muted-foreground/40 group-hover:decoration-foreground/60">
-                    {ui.labels.role}
-                  </span>
-                </summary>
-                <ul className="mt-2 space-y-1.5">
-                  {item.responsibilities.map((responsibility) => (
-                    <li key={responsibility} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/50" />
-                      {responsibility}
+              {caseTitle && (
+                <a
+                  href={`#${item.caseId}`}
+                  aria-label={ui.a11y.readCase.replace("{title}", caseTitle)}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary max-lg:touch-target"
+                >
+                  {ui.labels.readCase}
+                  <ArrowRight aria-hidden="true" className="h-3 w-3" />
+                </a>
+              )}
+
+              {item.technologies.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {item.technologies.map((tech) => (
+                    <li
+                      key={tech}
+                      className="rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground"
+                    >
+                      {tech}
                     </li>
                   ))}
                 </ul>
-              </details>
-            )}
-
-            {item.technologies.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {item.technologies.map((tech) => (
-                  <li
-                    key={tech}
-                    className="rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </StaggeredItem>
-        ))}
+              )}
+            </StaggeredItem>
+          );
+        })}
       </StaggeredList>
     </Section>
   );

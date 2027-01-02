@@ -39,18 +39,13 @@ type ViewModeContextValue = {
 };
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 64rem)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const STORAGE_KEY = "view-mode";
 const STORAGE_CHANGE_EVENT = "view-mode-change";
 const ViewModeContext = createContext<ViewModeContextValue | null>(null);
 
 function getHorizontalMain() {
   return document.querySelector<HTMLElement>('main[data-view-mode-main="horizontal"]');
-}
-
-function getHorizontalPanel(sectionId: string) {
-  const target = document.getElementById(sectionId);
-  const panel = target?.closest("[data-view-mode-panel]");
-  return panel instanceof HTMLElement ? panel : null;
 }
 
 // panel.offsetLeft is measured from the nearest positioned offsetParent, which
@@ -61,13 +56,31 @@ function getPanelScrollLeft(main: HTMLElement, panel: HTMLElement) {
   return main.scrollLeft + panel.getBoundingClientRect().left - main.getBoundingClientRect().left;
 }
 
+// Every panel scrolls vertically on its own. A section, its legacy alias and the
+// hero start the panel, padding included. Anything after the section heading is
+// content (a case article): line it up like the browser's own anchor jump, with
+// its top edge at the panel's top minus its scroll-margin-top.
+function getPanelScrollTop(panel: HTMLElement, target: HTMLElement) {
+  const heading = panel.querySelector("h2");
+  const startsPanel =
+    !heading ||
+    target === heading ||
+    Boolean(heading.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING);
+  if (startsPanel) return 0;
+
+  const top = panel.scrollTop + target.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+  return Math.max(0, top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0));
+}
+
 export function scrollHorizontalSectionIntoView(sectionId: string, behavior: ScrollBehavior = "smooth") {
   const main = getHorizontalMain();
-  const panel = getHorizontalPanel(sectionId);
+  const target = document.getElementById(sectionId);
+  const panel = target?.closest("[data-view-mode-panel]");
 
-  if (!main || !panel) return false;
+  if (!main || !target || !(panel instanceof HTMLElement)) return false;
 
   const left = getPanelScrollLeft(main, panel);
+  const top = getPanelScrollTop(panel, target);
 
   if (behavior === "auto") {
     const previousScrollBehavior = main.style.scrollBehavior;
@@ -76,10 +89,12 @@ export function scrollHorizontalSectionIntoView(sectionId: string, behavior: Scr
     requestAnimationFrame(() => {
       main.style.scrollBehavior = previousScrollBehavior;
     });
+    panel.scrollTo({ top, behavior: "instant" });
     return true;
   }
 
   main.scrollTo({ left, behavior });
+  panel.scrollTo({ top, behavior });
   return true;
 }
 
@@ -303,7 +318,10 @@ export function ViewModeMain({ children }: { children: ReactNode }) {
 
     const syncFromHash = () => {
       const sectionId = window.location.hash.slice(1);
-      if (sectionId) scrollHorizontalSectionIntoView(sectionId);
+      if (!sectionId) return;
+
+      const reduceMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
+      scrollHorizontalSectionIntoView(sectionId, reduceMotion ? "auto" : "smooth");
     };
 
     window.addEventListener("popstate", syncFromHash);
