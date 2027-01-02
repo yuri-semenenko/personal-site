@@ -111,23 +111,14 @@ function scrollVerticalSectionIntoView(sectionId: string) {
   return true;
 }
 
-function getClosestVerticalSectionId() {
+// The section that contains the anchor line: the last one (page order) whose top edge is at or above it.
+// Before the first section starts, that is the first section.
+function getVerticalSectionIdAtAnchor() {
   const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-print-section][id]"));
   const viewportAnchor = window.innerHeight * 0.35;
-  let bestId: string | undefined;
-  let bestDistance = Number.POSITIVE_INFINITY;
+  const current = sections.filter((section) => section.getBoundingClientRect().top <= viewportAnchor).at(-1);
 
-  for (const section of sections) {
-    const rect = section.getBoundingClientRect();
-    const distance = Math.abs(rect.top - viewportAnchor);
-
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestId = section.id;
-    }
-  }
-
-  return bestId;
+  return (current ?? sections[0])?.id;
 }
 
 function getActiveNavigationSectionId() {
@@ -169,8 +160,7 @@ export function ViewModeProvider({ children }: { children: ReactNode }) {
 
   const setPreference = useCallback((mode: ViewMode) => {
     if (mode === "horizontal") {
-      pendingSectionRef.current.horizontal =
-        getActiveNavigationSectionId() || window.location.hash.slice(1) || getClosestVerticalSectionId();
+      pendingSectionRef.current.horizontal = getActiveNavigationSectionId() || getVerticalSectionIdAtAnchor();
     } else {
       pendingSectionRef.current.vertical = getActiveNavigationSectionId() || window.location.hash.slice(1);
     }
@@ -302,7 +292,7 @@ export function ViewModeMain({ children }: { children: ReactNode }) {
       return () => cancelAnimationFrame(frame);
     }
 
-    const sectionId = window.location.hash.slice(1) || pendingSectionRef.current.horizontal;
+    const sectionId = pendingSectionRef.current.horizontal || window.location.hash.slice(1);
     pendingSectionRef.current.horizontal = undefined;
     if (!sectionId) return;
 

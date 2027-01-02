@@ -46,9 +46,9 @@ src/
     icons/                 # Inline SVG icon components
     sections/              # One file per section on the landing page
     case-study.tsx         # <CaseStudy> — one engineering case as an <article> (shared by Cases and Projects)
-    header.tsx             # Sticky nav, active-section highlight, mobile menu trigger
+    header.tsx             # Sticky nav (primary items; every section in horizontal mode), active-section highlight, mobile menu trigger
     footer.tsx
-    hero.tsx               # Hero block with avatar / headline / CTAs
+    hero.tsx               # Hero: location, name, role, specialization, availability line, CV and Contact CTAs
     hero-code-card.tsx     # Decorative "code card" in hero
     section.tsx            # <Section> primitive — title + eyebrow + Reveal wrapper (+ optional alias anchor)
     reveal.tsx             # <Reveal>, <StaggeredList>, <StaggeredItem> — plain markup + useReveal
@@ -61,7 +61,6 @@ src/
     smooth-scroll.tsx      # Sets data-smooth-scroll on <html> once the page has settled
   content/
     types.ts               # All locale-content TypeScript models
-    statuses.ts            # StatusKey → badge variant (presentation only; labels live in ui.ts)
     index.ts               # getContent(locale) loader
     en/                    # English content — one module per domain concept
       profile.ts, contacts.ts, navigation.ts, experience.ts, cases.ts,
@@ -111,9 +110,17 @@ export function getContent(locale: Locale = "en"): LocaleContent;
 Until a locale's translation lands, it aliases to `enContent` in `contentByLocale` and stays out of `ACTIVE_LOCALES` (so it isn't routed or advertised). Shipping a locale = add `src/content/{locale}/` modules, point `contentByLocale` at them, append to `ACTIVE_LOCALES`. No i18n library — typed TS modules only; `next-intl` can be added later if date/number formatting is ever needed.
 
 Models live in `src/content/types.ts`. Notable ones:
-`ProfileModel`, `ExperienceItemModel`, `EngineeringCaseModel`, `TestimonialModel`, `SkillGroupModel`, `CertificationModel`, `MentoringModel`, `PrincipleModel`, `ContactsModel`, `NavigationModel`, `UiModel` (section headings, micro-labels, status labels, a11y strings — the "chrome copy" that isn't domain content).
+`ProfileModel`, `ExperienceItemModel`, `EngineeringCaseModel`, `TestimonialModel`, `SkillGroupModel`, `CertificationModel`, `MentoringModel`, `PrincipleModel`, `ContactsModel`, `NavigationModel`, `UiModel` (section headings, micro-labels, a11y strings — the "chrome copy" that isn't domain content).
 
-Status flags (`StatusKey`: `open-to-work`, `mentoring`, etc.) are catalog-driven — the profile lists which keys are enabled, `ui.statusLabels` provides per-locale labels, and `STATUS_VARIANTS` (`src/content/statuses.ts`) maps each key to its badge variant (presentation, locale-independent).
+### Hero lines and availability
+
+The hero copy is plain strings on `profile`: `location` (with the work format, for example "Kraków, Poland · Remote"), `headline` (the role), `specialization` and one `availability` line. There is no status catalog. `availability` merges only claims the owner has confirmed (remote, interesting projects, mentoring); the open question about roles, format, geography and start date is a `// TODO(owner)` above it in each locale's `profile.ts`. The Open Graph image reuses `specialization` and `availability`, so a new line there needs a look at `opengraph-image.tsx`.
+
+### Navigation
+
+`navigation.items` is the primary navigation, used by the desktop vertical nav and the mobile menu: About, Experience, Engineering Cases, Principles, Teaching, Contact. `navigation.horizontalItems` is the complete ordered list of every section in page order and replaces `items` in desktop horizontal view mode, where each section is a panel (`Header` uses `horizontalItems ?? items`). Sections that are not primary items keep their anchors. The 11-item horizontal row is tightest in English at 1024px: below `xl` it uses `gap-2` and normal letter spacing, and at `2xl` it keeps the `xl` gap so it stays inside the page column.
+
+The scroll-spy observes every section in both modes (`horizontalItems ?? items`), and a link is active only when the section in view is itself a primary item. While Projects, Testimonials, Skills, Certifications or Education is in view no link has `aria-current` and the indicator is hidden; a neighbouring item is never highlighted. (At the very top, the hero is not tracked in vertical mode, so About keeps its initial highlight there.) Switching to horizontal mode opens the section that is in view: the active link's section, otherwise the section that contains the viewport's 35% line (the last one whose top edge is at or above it), and only on a fresh load with nothing pending does the URL hash decide, so a stale `#about` does not win after scrolling.
 
 ### Engineering cases, projects and experience
 
@@ -200,8 +207,8 @@ Page chrome (`Header`, `Footer`, `Hero`, `ScrollProgress`, `MobileMenu`, `ThemeT
 
 Centralized in `src/app/layout.tsx`:
 
-- **`metadata` export** — title template, description, keywords, canonical, OpenGraph (`type: "profile"`), Twitter card, robots config, format detection (no auto-link for email/address/phone).
-- **JSON-LD** — `Person` schema injected via inline `<script type="application/ld+json">` in `<body>`. Pulls from `profile.seo` + `contacts` (auto-derived `sameAs`).
+- **`metadata` export** — title template, description (`profile.seo.description`, 140 to 160 characters, unit-tested), keywords, canonical, OpenGraph (`type: "profile"`), Twitter card, robots config, format detection (no auto-link for email/address/phone).
+- **JSON-LD** — `Person` schema injected via inline `<script type="application/ld+json">` in `<body>`. Pulls from `profile.seo` + `contacts` (auto-derived `sameAs`); `knowsAbout` is `profile.seo.knowsAbout` (topics only, never the person's name or place), not `seo.keywords`.
 - **`opengraph-image.tsx`** — dynamic 1200×630 OG image generated at build. Colors must be sRGB (hex/rgb): Satori, the `next/og` engine, has no `oklch()` support and silently drops oklch stops, so OKLCH tokens render invisible here even though they're the source of truth in `globals.css`.
 
 The production origin is a single source: `SITE_URL` / `SITE_HOST` in `src/lib/site.ts`, imported by `layout.tsx` (`metadataBase`, JSON-LD), `sitemap.ts`, `robots.ts`, and `opengraph-image.tsx`. Don't re-hardcode the domain — a Phase 2 domain change is then a one-line edit.
@@ -270,14 +277,15 @@ Vercel:
 
 Pragmatic, narrow surface. Tests target real risk areas, not coverage %.
 
-- **Vitest unit (`tests/unit/`)** — happy-dom env, `@/*` alias. Three suites:
-  - `content.test.ts` — invariants on typed content: nav `href` ↔ `sectionId` consistency, contact URL schemes, status keys have labels (`ui.statusLabels`) and variants (`STATUS_VARIANTS`), ui strings are non-empty, profile CV file exists on disk, testimonials use HTTPS, engineering cases (unique `case-<slug>` ids, `caseId` resolution, required slots, evidence hrefs) and id parity between locales. Catches molecular bugs that strict TS can't (e.g. valid-but-wrong values).
+- **Vitest unit (`tests/unit/`)** — happy-dom env, `@/*` alias. Main suites:
+  - `content.test.ts` — invariants on typed content: nav `href` ↔ `sectionId` consistency, the primary nav ids, primary items as a subsequence of `horizontalItems`, contact URL schemes, hero lines are non-empty, SEO description length and `knowsAbout` topics, ui strings are non-empty, profile CV file exists on disk, testimonials use HTTPS, engineering cases (unique `case-<slug>` ids, `caseId` resolution, required slots, evidence hrefs) and id parity between locales. Catches molecular bugs that strict TS can't (e.g. valid-but-wrong values).
+  - `page-sections.test.tsx` — renders the page and checks that every `horizontalItems` id exists on it, in page order, for each locale.
   - `case-study.test.tsx` — renders `CaseStudy` with synthetic data: article/heading structure, empty slots skipped, diagram as a labelled figure with a decorative arrow, evidence links with and without `href`.
   - `use-active-section.test.tsx` — covers the `IntersectionObserver` hook with a fake observer: initial state, multi-entry resolution (highest ratio wins), missing DOM nodes, cleanup on unmount, observer init params (rootMargin / threshold).
   - `print-handler.test.tsx` — covers the beforeprint/afterprint state machine: `data-printing` toggling, `<details>` open/restore, atomic break wrap and unwrap, WAAPI `finish()` invocation, listener cleanup, and the real `<Section>` (legacy alias stays out of the pair, exact markup restored over repeated print cycles, `printSplit` wrappers may break). `document.getAnimations` stubbed since happy-dom doesn't ship it.
-- **Playwright smoke (`tests/e2e/smoke.spec.ts`)** — Chromium-only, headless. Covers page landmarks, anchor destinations, navigation at the desktop breakpoint in both modes, theme switching, locale-specific CV downloads from the header, hero, and mobile menu, and permanent redirects for previous CV URLs.
+- **Playwright smoke (`tests/e2e/smoke.spec.ts`)** — Chromium-only, headless. Covers page landmarks, anchor destinations, navigation at the desktop breakpoint in both modes, the vertical scroll-spy (down and up, EN and RU) and opening the section in view when switching to horizontal mode, theme switching, locale-specific CV downloads from the header, hero, and mobile menu, and permanent redirects for previous CV URLs.
 - **Playwright A11y (`tests/e2e/a11y.spec.ts`)** — `@axe-core/playwright` scans against WCAG 2.0/2.1 A & AA tags for EN and RU, both themes, at desktop (1440x900) and mobile (390x844) with collapsed `<details>` opened, plus the mobile menu open in both themes. Theme is forced via `localStorage` `addInitScript` before navigation; scans run under reduced motion so nothing is mid-animation, and the mobile-menu test waits for the Sheet's opacity transition to settle (Base UI animates `opacity 0→1`, scanning mid-transition reads partially-transparent pixels and trips contrast).
-- **Playwright behaviour specs** — `cases.spec.ts` (case articles and their structure, evidence and read-case links resolve, a scoped axe scan of cases and projects in both themes and viewports, and the print grouping of every section with restore on `afterprint`), `reveal.spec.ts` (no hidden state in server HTML or without JS or under reduced motion; every section id, every `case-*` id and the legacy `#leadership` anchor reachable by direct link on desktop and mobile, EN and RU, including `#contact` with web fonts delayed; a malformed `#100%` fragment; smooth scroll switching on after settle and staying off under reduced motion; mid-page reload; horizontal view mode, including every case and project id by direct link, a deep case with web fonts delayed, and Read the case, navigation, Back and Forward through history in both view modes and under reduced motion; print), `keyboard-focus.spec.ts`, `touch-targets.spec.ts`, and `hero-contrast.spec.ts` (pixel-sampled contrast of hero text). The theme toggle name and its flip on click live in `smoke.spec.ts`. `tests/unit/reveal.test.tsx` covers the hook with a fake observer.
+- **Playwright behaviour specs** — `cases.spec.ts` (case articles and their structure, evidence and read-case links resolve, a scoped axe scan of cases and projects in both themes and viewports, and the print grouping of every section with restore on `afterprint`), `reveal.spec.ts` (no hidden state in server HTML or without JS or under reduced motion; every section id, every `case-*` id and the legacy `#leadership` anchor reachable by direct link on desktop and mobile, EN and RU, including `#contact` with web fonts delayed; a malformed `#100%` fragment; smooth scroll switching on after settle and staying off under reduced motion; mid-page reload; horizontal view mode, including every case and project id by direct link, a deep case with web fonts delayed, and Read the case, navigation, Back and Forward through history in both view modes and under reduced motion; print), `hero.spec.ts` (hero lines and both calls to action in each locale, Contact lands on `#contact`, both calls to action on the first mobile screen and in view in horizontal mode at 1280x800), `keyboard-focus.spec.ts`, `touch-targets.spec.ts`, and `hero-contrast.spec.ts` (pixel-sampled contrast of hero text). The theme toggle name and its flip on click live in `smoke.spec.ts`. `tests/unit/reveal.test.tsx` covers the hook with a fake observer.
 - **CI** — separate jobs: `unit` (Vitest, ~30s), `e2e` (Playwright + browser caching, ~1min), `lighthouse` (post-merge only). Reports archived as GitHub artifacts.
 - **Not tested** — pure presentation components (display from typed props), Tailwind classes, snapshot of RSC output. RTL tests for `(props) => <jsx>` would be noise, not signal.
 

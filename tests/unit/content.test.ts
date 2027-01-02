@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { getContent } from "@/content";
-import { STATUS_VARIANTS } from "@/content/statuses";
 import type { LinkModel } from "@/content/types";
 import { ACTIVE_LOCALES } from "@/lib/locales";
 
@@ -51,12 +50,26 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       }
     });
 
-    it("horizontal-only items do not duplicate the primary nav ids", () => {
-      const primaryIds = new Set(content.navigation.items.map((item) => item.sectionId).filter(Boolean));
+    it("primary navigation is About, Experience, Engineering Cases, Principles, Teaching, Contact", () => {
+      expect(content.navigation.items.map((item) => item.sectionId)).toEqual([
+        "about",
+        "experience",
+        "cases",
+        "principles",
+        "teaching",
+        "contact",
+      ]);
+    });
 
-      for (const item of content.navigation.horizontalItems ?? []) {
-        expect(primaryIds.has(item.sectionId), `horizontal nav item "${item.label}" sectionId`).toBe(false);
-      }
+    it("horizontal items list each section once and include every primary item in the same order", () => {
+      const horizontalIds = (content.navigation.horizontalItems ?? []).map((item) => item.sectionId);
+      const primaryIds = content.navigation.items.map((item) => item.sectionId);
+
+      expect(new Set(horizontalIds).size, "duplicate horizontal section ids").toBe(horizontalIds.length);
+
+      let matched = 0;
+      for (const id of horizontalIds) if (id === primaryIds[matched]) matched++;
+      expect(matched, "primary items as a subsequence of horizontal items").toBe(primaryIds.length);
     });
 
     it("logo is non-empty", () => {
@@ -103,16 +116,11 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
   });
 
   describe("profile", () => {
-    it("every status key has a label and a variant", () => {
-      for (const status of content.profile.statuses) {
-        expect(content.ui.statusLabels[status.key], `status "${status.key}" label`).toBeDefined();
-        expect(STATUS_VARIANTS[status.key], `status "${status.key}" variant`).toBeDefined();
+    it("hero lines (location, role, specialization, availability) are non-empty", () => {
+      const { location, headline, specialization, availability } = content.profile;
+      for (const [key, value] of Object.entries({ location, headline, specialization, availability })) {
+        expect(value.trim(), `profile "${key}"`).not.toBe("");
       }
-    });
-
-    it("status keys are unique within the profile", () => {
-      const keys = content.profile.statuses.map((s) => s.key);
-      expect(new Set(keys).size).toBe(keys.length);
     });
 
     it("CV file is present on disk under public/files/", () => {
@@ -134,6 +142,26 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
       expect(content.profile.seo.description.trim()).not.toBe("");
       expect((content.profile.seo.keywords ?? []).length).toBeGreaterThan(0);
     });
+
+    it("seo description is 140 to 160 characters, the range search engines show without cutting", () => {
+      const { length } = content.profile.seo.description;
+      expect(length, content.profile.seo.description).toBeGreaterThanOrEqual(140);
+      expect(length, content.profile.seo.description).toBeLessThanOrEqual(160);
+    });
+
+    it("knowsAbout lists topics, not the person's own name", () => {
+      const { knowsAbout } = content.profile.seo;
+      const names = [content.profile.name, getContent("en").profile.name].map((name) => name.toLowerCase());
+
+      expect(knowsAbout.length).toBeGreaterThan(0);
+      for (const topic of knowsAbout) {
+        expect(topic.trim(), "empty knowsAbout topic").not.toBe("");
+        expect(
+          names.some((name) => topic.toLowerCase().includes(name)),
+          `knowsAbout topic "${topic}"`,
+        ).toBe(false);
+      }
+    });
   });
 
   describe("ui", () => {
@@ -149,12 +177,6 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
     it("every label is non-empty", () => {
       for (const [key, label] of Object.entries(content.ui.labels)) {
         expect(label.trim(), `label "${key}"`).not.toBe("");
-      }
-    });
-
-    it("every status label is non-empty", () => {
-      for (const [key, label] of Object.entries(content.ui.statusLabels)) {
-        expect(label.trim(), `status "${key}" label`).not.toBe("");
       }
     });
 
@@ -266,7 +288,7 @@ describe.each(ACTIVE_LOCALES)("Content invariants (%s)", (locale) => {
     });
 
     it("the Projects navigation entry has content with accessible evidence link labels", () => {
-      expect(content.navigation.items.some((item) => item.sectionId === "projects")).toBe(true);
+      expect((content.navigation.horizontalItems ?? []).some((item) => item.sectionId === "projects")).toBe(true);
       expect(content.projects.length).toBeGreaterThan(0);
 
       for (const project of content.projects) {
@@ -310,6 +332,13 @@ describe("Content parity across locales", () => {
     it("have the same case ids in the same order", () => {
       expect(other.cases.map((item) => item.id)).toEqual(en.cases.map((item) => item.id));
       expect(other.projects.map((item) => item.id)).toEqual(en.projects.map((item) => item.id));
+    });
+
+    it("list the same navigation sections in the same order", () => {
+      const ids = (items: typeof en.navigation.items) => items.map((item) => item.sectionId);
+
+      expect(ids(other.navigation.items)).toEqual(ids(en.navigation.items));
+      expect(ids(other.navigation.horizontalItems ?? [])).toEqual(ids(en.navigation.horizontalItems ?? []));
     });
 
     it("link the same experience entries to the same cases", () => {

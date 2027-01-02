@@ -113,7 +113,7 @@ export default async function RootLayout({ children, params }: Props) {
       addressCountry: "PL",
     },
     sameAs,
-    knowsAbout: profile.seo.keywords,
+    knowsAbout: profile.seo.knowsAbout,
   };
 
   return (

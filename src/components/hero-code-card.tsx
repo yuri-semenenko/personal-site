@@ -9,10 +9,9 @@ type Props = {
   also: string;
   location: string;
   focus: string[];
-  statuses: string[];
 };
 
-export function HeroCodeCard({ className, name, fileName, role, also, location, focus, statuses }: Props) {
+export function HeroCodeCard({ className, name, fileName, role, also, location, focus }: Props) {
   const lines: Line[] = [
     [{ type: "kw", text: "const" }, { type: "sp" }, { type: "id", text: "yuri" }, { type: "p", text: " = {" }],
     [
@@ -53,13 +52,6 @@ export function HeroCodeCard({ className, name, fileName, role, also, location, 
       ]),
       { type: "p", text: "]," },
     ],
-    [{ type: "indent" }, { type: "key", text: "status" }, { type: "p", text: ": [" }],
-    ...statuses.map<Line>((status, index) => [
-      { type: "indent2" },
-      { type: "str", text: `"${status}"` },
-      { type: "p", text: index < statuses.length - 1 ? "," : "" },
-    ]),
-    [{ type: "indent" }, { type: "p", text: "]," }],
     [{ type: "p", text: "};" }],
   ];
 
@@ -98,8 +90,7 @@ type Token =
   | { type: "str"; text: string }
   | { type: "p"; text: string }
   | { type: "sp" }
-  | { type: "indent" }
-  | { type: "indent2" };
+  | { type: "indent" };
 
 type Line = Token[];
 
@@ -139,7 +130,5 @@ function renderToken(token: Token, key: number) {
       return <span key={key}>&nbsp;</span>;
     case "indent":
       return <span key={key}>&nbsp;&nbsp;</span>;
-    case "indent2":
-      return <span key={key}>&nbsp;&nbsp;&nbsp;&nbsp;</span>;
   }
 }

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Header } from "@/components/header";
 import { ViewModeProvider } from "@/components/view-mode";
@@ -18,6 +18,53 @@ class FakeIntersectionObserver {
   takeRecords(): IntersectionObserverEntry[] {
     return [];
   }
+}
+
+// Records what the header observes and lets a test report a section as in view.
+class RecordingIntersectionObserver {
+  static instances: RecordingIntersectionObserver[] = [];
+  readonly targets: Element[] = [];
+
+  constructor(private readonly callback: IntersectionObserverCallback) {
+    RecordingIntersectionObserver.instances.push(this);
+  }
+  observe(target: Element) {
+    this.targets.push(target);
+  }
+  disconnect() {}
+  unobserve() {}
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+  private current: Element | undefined;
+  // Like the browser: the section that was in the band leaves as the next one enters.
+  reportInView(target: Element) {
+    const entries = [
+      ...(this.current ? [{ target: this.current, isIntersecting: false, intersectionRatio: 0 }] : []),
+      { target, isIntersecting: true, intersectionRatio: 1 },
+    ] as IntersectionObserverEntry[];
+    this.current = target;
+    this.callback(entries, this as unknown as IntersectionObserver);
+  }
+}
+
+function renderHeaderWithSections() {
+  render(
+    <ViewModeProvider>
+      <Header
+        navigation={enContent.navigation}
+        a11y={enContent.ui.a11y}
+        locale="en"
+        localeSwitcher={enContent.ui.localeSwitcher}
+        viewMode={enContent.ui.viewMode}
+      />
+      <main>
+        {enContent.navigation.horizontalItems!.map((item) => (
+          <section key={item.sectionId} id={item.sectionId} />
+        ))}
+      </main>
+    </ViewModeProvider>,
+  );
 }
 
 function renderHeader() {
@@ -109,6 +156,46 @@ describe("Header", () => {
     fireEvent.pointerLeave(primaryNav);
 
     expect(aboutLink.querySelector("[data-slot='primary-nav-indicator']")).not.toBeNull();
+  });
+
+  it("lists the primary items in vertical mode and every section in page order in horizontal mode", () => {
+    const labelsOf = () =>
+      within(screen.getByRole("navigation", { name: enContent.ui.a11y.primaryNav }))
+        .getAllByRole("link")
+        .map((link) => link.textContent);
+
+    renderHeader();
+    expect(labelsOf()).toEqual(enContent.navigation.items.map((item) => item.label));
+    cleanup();
+
+    localStorage.setItem("view-mode", "horizontal");
+    renderHeader();
+    expect(labelsOf()).toEqual(enContent.navigation.horizontalItems!.map((item) => item.label));
+  });
+
+  it("observes every section in vertical mode and highlights a link only when that section has one", () => {
+    RecordingIntersectionObserver.instances = [];
+    vi.stubGlobal("IntersectionObserver", RecordingIntersectionObserver);
+    renderHeaderWithSections();
+
+    const observer = RecordingIntersectionObserver.instances.at(-1)!;
+    expect(observer.targets.map((target) => target.id)).toEqual(
+      enContent.navigation.horizontalItems!.map((item) => item.sectionId),
+    );
+
+    const primaryNav = screen.getByRole("navigation", { name: enContent.ui.a11y.primaryNav });
+    const currentLinks = () => within(primaryNav).queryAllByRole("link", { current: "page" });
+    const inView = (id: string) => act(() => observer.reportInView(document.getElementById(id)!));
+
+    inView("teaching");
+    expect(currentLinks().map((link) => link.textContent)).toEqual(["Teaching"]);
+
+    inView("skills");
+    expect(currentLinks()).toEqual([]);
+    expect(primaryNav.querySelectorAll("[data-slot='primary-nav-indicator']")).toHaveLength(0);
+
+    inView("contact");
+    expect(currentLinks().map((link) => link.textContent)).toEqual(["Contact"]);
   });
 
   it("does not mark About active when the horizontal hero panel is visible", () => {

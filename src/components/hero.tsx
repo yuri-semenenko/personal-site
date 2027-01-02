@@ -1,33 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowRight, Download, Mail } from "lucide-react";
+import { Download, Mail } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { cn } from "@/lib/utils";
 import { HeroCodeCard } from "@/components/hero-code-card";
-import type { BadgeVariant, ContactItemModel, ProfileModel, StatusKey } from "@/content/types";
-
-const statusDotVariants: Record<string, string> = {
-  success: "bg-emerald-500",
-  primary: "bg-primary",
-  secondary: "bg-highlight",
-  default: "bg-muted-foreground",
-  muted: "bg-muted-foreground",
-};
-
-export type HeroStatus = {
-  key: StatusKey;
-  label: string;
-  variant: BadgeVariant;
-};
+import type { ProfileModel } from "@/content/types";
 
 type Props = {
   profile: ProfileModel;
-  statuses: HeroStatus[];
-  emailContact?: ContactItemModel;
 };
 
-export function Hero({ profile, statuses, emailContact }: Props) {
+export function Hero({ profile }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
 
@@ -75,7 +58,7 @@ export function Hero({ profile, statuses, emailContact }: Props) {
     <section
       ref={sectionRef}
       id="hero"
-      className="group/hero relative isolate overflow-hidden px-4 pb-20 pt-12 sm:px-6 sm:pb-28 sm:pt-20"
+      className="group/hero relative isolate overflow-hidden px-4 pb-20 pt-12 sm:px-6 sm:pb-28 sm:pt-16"
     >
       <div
         aria-hidden
@@ -132,20 +115,14 @@ export function Hero({ profile, statuses, emailContact }: Props) {
             <p className="font-mono text-sm text-muted-foreground">{profile.location}</p>
             <h1 className="mt-4 text-5xl tracking-tight text-foreground sm:text-6xl lg:text-7xl">{profile.name}</h1>
             <p className="mt-4 max-w-xl text-xl text-muted-foreground sm:text-2xl">{profile.headline}</p>
+            <p className="mt-3 max-w-xl text-base text-foreground sm:text-lg">{profile.specialization}</p>
 
-            <div className="mt-8 flex flex-wrap gap-2">
-              {statuses.map((s) => (
-                <span
-                  key={s.key}
-                  className="inline-flex items-center gap-2 rounded-md border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-foreground backdrop-blur-sm"
-                >
-                  <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", statusDotVariants[s.variant])} />
-                  {s.label}
-                </span>
-              ))}
-            </div>
+            <p className="mt-6 inline-flex max-w-xl items-start gap-2 rounded-md border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-foreground backdrop-blur-sm">
+              <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+              {profile.availability}
+            </p>
 
-            <div className="no-print mt-10 flex flex-wrap items-center gap-3">
+            <div className="no-print mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={profile.cv.fileUrl}
                 download={profile.cv.fileName}
@@ -155,24 +132,12 @@ export function Hero({ profile, statuses, emailContact }: Props) {
                 <Download className="h-4 w-4" />
                 {profile.cv.label}
               </a>
-              {emailContact && (
-                <a
-                  href={emailContact.href}
-                  className="inline-flex items-center gap-2 rounded-md border border-border bg-card/80 px-4 py-2.5 font-mono text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  <Mail className="h-4 w-4" />
-                  {profile.cta.contact}
-                </a>
-              )}
               <a
-                href="#experience"
-                className="group inline-flex items-center gap-1.5 font-mono text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                href="#contact"
+                className="inline-flex items-center gap-2 rounded-md border border-border bg-card/80 px-4 py-2.5 font-mono text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                {profile.cta.experience}
-                <ArrowRight
-                  aria-hidden
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                />
+                <Mail className="h-4 w-4" />
+                {profile.cta.contact}
               </a>
             </div>
           </div>
@@ -185,7 +150,6 @@ export function Hero({ profile, statuses, emailContact }: Props) {
             also={profile.codeCard.also}
             location={profile.codeCard.location}
             focus={profile.codeCard.focus}
-            statuses={statuses.map((s) => s.label)}
           />
         </div>
       </div>
