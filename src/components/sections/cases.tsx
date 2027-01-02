@@ -11,7 +11,13 @@ type Props = {
 export function CasesSection({ items, ui }: Props) {
   return (
     // `leadership` is the id of the section this replaced; old `/#leadership` links land on the cases.
-    <Section id="cases" aliasId="leadership" eyebrow={ui.sections.cases.eyebrow} title={ui.sections.cases.title}>
+    <Section
+      id="cases"
+      aliasId="leadership"
+      printSplit
+      eyebrow={ui.sections.cases.eyebrow}
+      title={ui.sections.cases.title}
+    >
       <StaggeredList className="grid gap-6">
         {items.map((item) => (
           <StaggeredItem key={item.id}>

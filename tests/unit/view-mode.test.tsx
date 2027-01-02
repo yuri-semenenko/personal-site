@@ -10,9 +10,9 @@ const copy: ViewModeCopy = {
   switchToHorizontal: "Switch to horizontal view",
 };
 
-function stubMatchMedia(matches: boolean) {
+function stubMatchMedia(matches: boolean | ((query: string) => boolean)) {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches,
+    matches: typeof matches === "function" ? matches(query) : matches,
     media: query,
     onchange: null,
     addEventListener: vi.fn(),
@@ -128,4 +128,96 @@ describe("view mode", () => {
 
     expect(main.scrollLeft).toBe(120);
   });
+});
+
+describe("view mode hash navigation", () => {
+  const scrolls: { element: Element; options: ScrollToOptions }[] = [];
+
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem("view-mode", "horizontal");
+    scrolls.length = 0;
+    vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(function (this: HTMLElement, options) {
+      scrolls.push({ element: this, options: options as ScrollToOptions });
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, "", "#");
+  });
+
+  // Desktop, with or without a reduced-motion preference.
+  function stubDesktop({ reducedMotion }: { reducedMotion: boolean }) {
+    stubMatchMedia((query) => query.includes("min-width") || (reducedMotion && query.includes("reduce")));
+  }
+
+  // Cases panel shaped like <Section aliasId>: alias, heading block, then content.
+  function renderCases() {
+    render(
+      <ViewModeProvider>
+        <ViewModeMain>
+          <section id="hero">
+            <h1>Hero</h1>
+          </section>
+          <section>
+            <span id="leadership" />
+            <div id="cases" data-print-section>
+              <div>
+                <h2>Cases</h2>
+              </div>
+              <article id="case-a">A</article>
+            </div>
+          </section>
+        </ViewModeMain>
+      </ViewModeProvider>,
+    );
+    const main = screen.getByRole("main");
+    const panel = document.getElementById("cases")!.closest<HTMLElement>("[data-view-mode-panel]")!;
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue({ top: 100, left: 1440 } as DOMRect);
+    vi.spyOn(document.getElementById("case-a")!, "getBoundingClientRect").mockReturnValue({ top: 1000 } as DOMRect);
+    return { main, panel };
+  }
+
+  function navigateTo(hash: string) {
+    window.history.replaceState(null, "", hash);
+    window.dispatchEvent(new Event("hashchange"));
+  }
+
+  it("scrolls the panel of a nested anchor to it, and main to the panel, smoothly", async () => {
+    stubDesktop({ reducedMotion: false });
+    const { main, panel } = renderCases();
+    await waitFor(() => expect(main.getAttribute("data-view-mode-main")).toBe("horizontal"));
+
+    navigateTo("#case-a");
+
+    expect(scrolls).toContainEqual({ element: main, options: { left: 1440, behavior: "smooth" } });
+    expect(scrolls).toContainEqual({ element: panel, options: { top: 900, behavior: "smooth" } });
+  });
+
+  it("jumps instead of animating when the visitor prefers reduced motion", async () => {
+    stubDesktop({ reducedMotion: true });
+    const { main, panel } = renderCases();
+    await waitFor(() => expect(main.getAttribute("data-view-mode-main")).toBe("horizontal"));
+
+    navigateTo("#case-a");
+
+    expect(scrolls.filter(({ element }) => element === main)).toEqual([]);
+    expect(main.scrollLeft).toBe(1440);
+    expect(scrolls).toEqual([{ element: panel, options: { top: 900, behavior: "instant" } }]);
+  });
+
+  it.each(["cases", "leadership"])(
+    "starts the panel at the top for #%s, the section and its legacy alias",
+    async (id) => {
+      stubDesktop({ reducedMotion: false });
+      const { main, panel } = renderCases();
+      await waitFor(() => expect(main.getAttribute("data-view-mode-main")).toBe("horizontal"));
+
+      navigateTo(`#${id}`);
+
+      expect(scrolls).toContainEqual({ element: panel, options: { top: 0, behavior: "smooth" } });
+    },
+  );
 });

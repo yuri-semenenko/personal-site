@@ -10,7 +10,7 @@ type Props = {
 
 export function ProjectsSection({ items, ui }: Props) {
   return (
-    <Section id="projects" eyebrow={ui.sections.projects.eyebrow} title={ui.sections.projects.title}>
+    <Section id="projects" printSplit eyebrow={ui.sections.projects.eyebrow} title={ui.sections.projects.title}>
       <StaggeredList className="grid gap-6">
         {items.map((item) => (
           <StaggeredItem key={item.id}>

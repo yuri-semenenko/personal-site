@@ -86,15 +86,155 @@ async function waitForStableLayout(page: Page) {
   );
 }
 
+type Mode = "horizontal" | "vertical";
+
+/** Desktop horizontal view mode: every section is a panel that scrolls on its own inside a horizontally scrolling main. */
+function preferHorizontalMode(page: Page) {
+  return page.addInitScript(() => localStorage.setItem("view-mode", "horizontal"));
+}
+
+/** Horizontal offset of the panel holding `id` from the visible area of main (0 when it is the panel on screen) and its own scroll. */
+function panelState(page: Page, id: string) {
+  return page.evaluate((id) => {
+    const panel = document.getElementById(id)!.closest<HTMLElement>("[data-view-mode-panel]")!;
+    const main = panel.parentElement!;
+    return {
+      left: Math.round(panel.getBoundingClientRect().left - main.getBoundingClientRect().left),
+      scrollTop: Math.round(panel.scrollTop),
+    };
+  }, id);
+}
+
+/** Resolves once no scroll container has moved for 10 frames in a row. */
+function scrollSettled(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const positions = () =>
+          [
+            window.scrollY,
+            ...[...document.querySelectorAll("main, [data-view-mode-panel]")].map(
+              (el) => `${el.scrollLeft}:${el.scrollTop}`,
+            ),
+          ].join();
+        let last = positions();
+        let still = 0;
+        const tick = () => {
+          const now = positions();
+          still = now === last ? still + 1 : 0;
+          last = now;
+          if (still >= 10) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+const currentHash = (page: Page) => page.evaluate(() => window.location.hash);
+
+/** `#id` is the address, `headingId` is fully inside the visible area, stays there once scrolling stops, and is not faded. */
+async function expectShown(page: Page, id: string, headingId: string, mode: Mode) {
+  const heading = page.locator(`#${headingId}`);
+  await expect.poll(() => currentHash(page), { message: "location hash" }).toBe(`#${id}`);
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  // The browser's own anchor jump and ours must not fight: the heading is still there once scrolling has stopped.
+  await scrollSettled(page);
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  // A heading that scrolled in below the fold finishes its reveal animation first.
+  await expect.poll(() => effectiveOpacity(heading)).toBe(1);
+  if (mode === "horizontal") expect((await panelState(page, id)).left).toBe(0);
+}
+
+const expectArticleShown = (page: Page, id: string, mode: Mode) => expectShown(page, id, `${id}-title`, mode);
+
+async function expectSectionShown(page: Page, id: string, mode: Mode) {
+  await expectShown(page, id, `${id}-heading`, mode);
+  // A section starts at the top of its panel, padding included.
+  if (mode === "horizontal") expect((await panelState(page, id)).scrollTop).toBe(0);
+}
+
+/** Header navigation click by coordinates: Playwright's own click scrolls the page first in vertical mode. */
+async function clickNavigation(page: Page, href: string) {
+  const box = await page.locator(`header nav a[href="${href}"]`).boundingBox();
+  expect(box, `navigation link ${href}`).not.toBeNull();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+}
+
+/** Experience -> Read the case -> another case -> Back -> Forward. Each case is a native hash link. */
+async function expectReadCaseHistory(page: Page, path: string, [first, second]: string[], mode: Mode) {
+  await page.goto(`${path}#experience`, { waitUntil: "load" });
+  await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", mode);
+  await expectSectionShown(page, "experience", mode);
+
+  await page.locator(`#experience a[href="#${first}"]`).click();
+  await expectArticleShown(page, first, mode);
+  await page.locator(`#experience a[href="#${second}"]`).click();
+  await expectArticleShown(page, second, mode);
+
+  await page.goBack();
+  await expectArticleShown(page, first, mode);
+  await page.goForward();
+  await expectArticleShown(page, second, mode);
+}
+
+/** Direct link to a case -> navigation "Cases" (the section) -> Back -> Forward. */
+async function expectSectionHistory(page: Page, path: string, caseId: string, mode: Mode) {
+  await page.goto(`${path}#${caseId}`, { waitUntil: "load" });
+  await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", mode);
+  await expectArticleShown(page, caseId, mode);
+
+  await clickNavigation(page, "#cases");
+  await expectSectionShown(page, "cases", mode);
+
+  await page.goBack();
+  await expectArticleShown(page, caseId, mode);
+  await page.goForward();
+  await expectSectionShown(page, "cases", mode);
+}
+
+/** Records every horizontal position main scrolls through, to tell an instant jump from an animated one. */
+function trackMainScroll(page: Page) {
+  return page.addInitScript(() => {
+    const seen = new Set<number>();
+    (window as unknown as { __mainStops: Set<number> }).__mainStops = seen;
+    window.addEventListener(
+      "scroll",
+      ({ target }) => {
+        if (target instanceof HTMLElement && target.matches("main")) seen.add(Math.round(target.scrollLeft));
+      },
+      true,
+    );
+  });
+}
+
+/** Horizontal positions main passed through that are not the left edge of a panel, i.e. frames of a scroll animation. */
+function mainScrollFrames(page: Page) {
+  return page.evaluate(() => {
+    const seen = (window as unknown as { __mainStops: Set<number> }).__mainStops;
+    const main = document.querySelector("main")!;
+    const stops = new Set(
+      [...main.children].map((panel) =>
+        Math.round(main.scrollLeft + panel.getBoundingClientRect().left - main.getBoundingClientRect().left),
+      ),
+    );
+    return [...seen].filter((left) => !stops.has(left));
+  });
+}
+
 for (const locale of ACTIVE_LOCALES) {
   const path = localePath(locale);
-  const { cases, projects } = getContent(locale);
+  const { cases, projects, experience } = getContent(locale);
   // Each case article is its own anchor target; its h3 title carries the heading id.
   const ANCHORS = [
     ...SECTION_IDS.map((id) => ({ anchor: id, headingId: `${id}-heading` })),
     ...LEGACY_ANCHORS,
     ...[...cases, ...projects].map((item) => ({ anchor: item.id, headingId: `${item.id}-title` })),
   ];
+
+  // The first two experience entries that link to a case, and the case furthest down its panel.
+  const readCaseIds = experience.flatMap((item) => (item.caseId ? [item.caseId] : [])).slice(0, 2);
+  const deepestCase = cases[cases.length - 1];
 
   test.describe(`Reveal animations (${locale})`, () => {
     test("section list matches the rendered sections", async ({ page }) => {
@@ -206,6 +346,106 @@ for (const locale of ACTIVE_LOCALES) {
       } finally {
         await context.close();
       }
+    });
+
+    test.describe("horizontal view mode anchors", () => {
+      test.use({ viewport: { width: 1440, height: 900 } });
+      test.beforeEach(async ({ page }) => preferHorizontalMode(page));
+
+      for (const { item, sectionId } of [
+        ...cases.map((item) => ({ item, sectionId: "cases" })),
+        ...projects.map((item) => ({ item, sectionId: "projects" })),
+      ]) {
+        test(`${path}#${item.id} brings the article into view in its own panel`, async ({ page }) => {
+          await trackHiddenReveals(page);
+          await page.goto(`${path}#${item.id}`, { waitUntil: "load" });
+          await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+
+          await expectArticleShown(page, item.id, "horizontal");
+          expect(await page.locator(`[data-view-mode-panel]`, { has: page.locator(`#${sectionId}`) }).count()).toBe(1);
+          // Lined up like the browser's own anchor jump: the article's top edge minus its scroll margin.
+          const offset = await page.evaluate((id) => {
+            const article = document.getElementById(id)!;
+            const panel = article.closest("[data-view-mode-panel]")!;
+            const margin = parseFloat(getComputedStyle(article).scrollMarginTop);
+            return article.getBoundingClientRect().top - panel.getBoundingClientRect().top - margin;
+          }, item.id);
+          expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+          expect(await hiddenRevealsSeen(page)).not.toContain(`${item.id}-title`);
+        });
+      }
+
+      for (const { anchor, headingId } of [
+        { anchor: "leadership", headingId: "cases-heading" },
+        { anchor: "cases", headingId: "cases-heading" },
+        { anchor: "skills", headingId: "skills-heading" },
+      ]) {
+        test(`${path}#${anchor} starts its panel at the top`, async ({ page }) => {
+          await page.goto(`${path}#${anchor}`, { waitUntil: "load" });
+          await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+
+          await expect(page.locator(`#${headingId}`)).toBeInViewport({ ratio: 1 });
+          await scrollSettled(page);
+          await expect(page.locator(`#${headingId}`)).toBeInViewport({ ratio: 1 });
+          expect(await panelState(page, anchor)).toEqual({ left: 0, scrollTop: 0 });
+        });
+      }
+
+      test(`${path}#${deepestCase.id} stays in view when web fonts arrive late`, async ({ page }) => {
+        // Fonts swap in after the jump and reflow the panel above the article.
+        let requested = 0;
+        let finished = 0;
+        page.on("requestfinished", (request) => {
+          if (request.url().includes(".woff2")) finished++;
+        });
+        await page.route("**/*.woff2", async (route) => {
+          requested++;
+          await new Promise((resolve) => setTimeout(resolve, 800));
+          await route.continue();
+        });
+        await page.goto(`${path}#${deepestCase.id}`, { waitUntil: "load" });
+        await expect(page.getByRole("main")).toHaveAttribute("data-view-mode-main", "horizontal");
+
+        await expect.poll(() => requested > 0 && finished === requested).toBe(true);
+        await page.evaluate(() => document.fonts.ready);
+        await expectArticleShown(page, deepestCase.id, "horizontal");
+      });
+
+      test(`${path} Read the case links, Back and Forward keep each case in view`, async ({ page }) => {
+        await expectReadCaseHistory(page, path, readCaseIds, "horizontal");
+      });
+
+      test(`${path} cases section and a case, through history`, async ({ page }) => {
+        await expectSectionHistory(page, path, deepestCase.id, "horizontal");
+      });
+
+      test.describe("reduced motion", () => {
+        test.use({ reducedMotion: "reduce" });
+
+        test(`${path} Read the case links, Back and Forward jump without animating`, async ({ page }) => {
+          await trackMainScroll(page);
+          await expectReadCaseHistory(page, path, readCaseIds, "horizontal");
+          expect(await mainScrollFrames(page)).toEqual([]);
+        });
+
+        test(`${path} cases section and a case, through history, jump without animating`, async ({ page }) => {
+          await trackMainScroll(page);
+          await expectSectionHistory(page, path, deepestCase.id, "horizontal");
+          expect(await mainScrollFrames(page)).toEqual([]);
+        });
+      });
+    });
+
+    test.describe("vertical view mode anchors", () => {
+      test.use({ viewport: { width: 1440, height: 900 } });
+
+      test(`${path} Read the case links, Back and Forward keep each case in view`, async ({ page }) => {
+        await expectReadCaseHistory(page, path, readCaseIds, "vertical");
+      });
+
+      test(`${path} cases section and a case, through history`, async ({ page }) => {
+        await expectSectionHistory(page, path, deepestCase.id, "vertical");
+      });
     });
 
     for (const viewport of VIEWPORTS) {

@@ -154,7 +154,7 @@ export const cases: EngineeringCaseModel[] = [
         "The Ember.js platform is refactored and gets a new design system while React modules are added progressively.",
       before: ["Legacy Ember.js codebase", "Inconsistent UI", "Slow project build"],
       after: [
-        "Refactored Ember.js code, about 20% faster",
+        "Refactored Ember.js code, approximately 20% performance improvement",
         "Design system rewritten to the new visual language",
         "New React modules with 80–85% or higher unit test coverage",
         "Improved file structure and faster build",

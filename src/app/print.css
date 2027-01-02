@@ -153,8 +153,17 @@
     break-before: avoid;
   }
 
+  /* PrintHandler wraps heading + first content; the rules above then match the wrapper, not
+     the heading. The wrapper of a data-print-split section may break (inline break-inside:
+     auto), so the heading block itself stays together with the start of the content. */
+  [data-print-wrap] > *:first-child {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
   h2,
-  h3 {
+  h3,
+  h4 {
     break-after: avoid;
   }
 
