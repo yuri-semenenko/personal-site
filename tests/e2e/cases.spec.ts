@@ -25,7 +25,9 @@ for (const locale of ACTIVE_LOCALES) {
 
       await expect(page.locator("#cases article")).toHaveCount(cases.length);
       await expect(page.locator("#projects article")).toHaveCount(projects.length);
-      await expect(page.locator("#cases #leadership")).toHaveCount(1);
+      // The legacy anchor heads the cases section, in front of the block PrintHandler groups.
+      await expect(page.locator("section[aria-labelledby=cases-heading] > #leadership")).toHaveCount(1);
+      await expect(page.locator("[data-print-section] #leadership")).toHaveCount(0);
       await expect(page.locator("#cases-heading")).toHaveText(ui.sections.cases.title);
     });
 
@@ -100,6 +102,53 @@ for (const locale of ACTIVE_LOCALES) {
         await expect(link, item.company).toHaveAttribute("href", `#${item.caseId}`);
         await expect(page.locator(`article#${item.caseId}`), item.company).toHaveCount(1);
       }
+    });
+
+    test("print keeps every section heading with its content, and afterprint puts the page back", async ({ page }) => {
+      await page.goto(path);
+      // SmoothScroll sets this after hydration, so PrintHandler's listeners are registered by then.
+      await expect(page.locator("html")).toHaveAttribute("data-smooth-scroll", "");
+
+      const result = await page.evaluate(() => {
+        const main = document.querySelector("main")!;
+        const original = main.outerHTML;
+
+        window.dispatchEvent(new Event("beforeprint"));
+        const sections = [...document.querySelectorAll<HTMLElement>("[data-print-section]")].map((block) => {
+          const wrapper = block.firstElementChild as HTMLElement;
+          return {
+            id: block.id,
+            wrapped: wrapper.hasAttribute("data-print-wrap"),
+            headingIds: [...wrapper.firstElementChild!.querySelectorAll("h2")].map((h) => h.id),
+            articles: wrapper.querySelectorAll("article").length,
+            breakInside: wrapper.style.breakInside,
+          };
+        });
+        window.dispatchEvent(new Event("afterprint"));
+
+        return {
+          sections,
+          restored: main.outerHTML === original,
+          wrappersLeft: document.querySelectorAll("[data-print-wrap]").length,
+          aliases: document.querySelectorAll("#leadership").length,
+        };
+      });
+
+      // Every section groups its own heading block first, whatever it holds (cases and projects included).
+      expect(result.sections.map(({ id, wrapped, headingIds }) => ({ id, wrapped, headingIds }))).toEqual(
+        result.sections.map(({ id }) => ({ id, wrapped: true, headingIds: [`${id}-heading`] })),
+      );
+      // The two case lists are taller than a page, so their wrappers may break; everything else stays atomic.
+      const byId = Object.fromEntries(result.sections.map((section) => [section.id, section]));
+      expect(byId.cases).toMatchObject({ articles: cases.length, breakInside: "auto" });
+      expect(byId.projects).toMatchObject({ articles: projects.length, breakInside: "auto" });
+      expect(result.sections.filter(({ breakInside }) => breakInside !== "avoid").map(({ id }) => id)).toEqual([
+        "cases",
+        "projects",
+      ]);
+      expect(result.restored).toBe(true);
+      expect(result.wrappersLeft).toBe(0);
+      expect(result.aliases).toBe(1);
     });
 
     test("clicking a read-case link scrolls to that case", async ({ page }) => {

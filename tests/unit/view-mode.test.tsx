@@ -162,8 +162,8 @@ describe("view mode hash navigation", () => {
             <h1>Hero</h1>
           </section>
           <section>
+            <span id="leadership" />
             <div id="cases" data-print-section>
-              <span id="leadership" />
               <div>
                 <h2>Cases</h2>
               </div>
