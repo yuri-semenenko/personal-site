@@ -151,6 +151,16 @@ for (const locale of ACTIVE_LOCALES) {
       expect(result.aliases).toBe(1);
     });
 
+    test("print keeps every slot heading of a case with the text below it", async ({ page }) => {
+      await page.goto(path);
+      await page.emulateMedia({ media: "print" });
+
+      const headings = page.locator("article h4");
+      expect(await headings.count()).toBeGreaterThan(0);
+      const breakAfter = await headings.evaluateAll((all) => all.map((h) => getComputedStyle(h).breakAfter));
+      expect(new Set(breakAfter)).toEqual(new Set(["avoid"]));
+    });
+
     test("clicking a read-case link scrolls to that case", async ({ page }) => {
       // The last case sits furthest from the experience list, so the click has to scroll.
       const target = cases[cases.length - 1];
